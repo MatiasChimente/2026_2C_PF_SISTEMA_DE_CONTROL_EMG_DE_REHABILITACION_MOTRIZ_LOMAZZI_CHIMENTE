@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROBRAIN · Del músculo al juego</title>
+<style>
+:root{
+  --navy:#0B2545; --deep:#134074; --blue:#1F6FB2; --sky:#3FA7E0; --cel:#9ED3F0;
+  --ice:#EAF5FC; --pale:#D6ECF9; --slate:#5B6B7C; --bg:#F5F8FC; --line:#DCE7F1;
+  --amber:#E9A23B; --amberL:#FFD27A;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--navy);overflow:hidden;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+#app{display:grid;grid-template-rows:68px minmax(0,1fr) 172px;grid-template-columns:minmax(0,1fr);height:100vh;width:100vw}
+
+/* Encabezado */
+header{display:flex;align-items:center;gap:18px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.14em;font-size:17px;line-height:1.1;white-space:nowrap}
+.brand small{display:block;font-weight:500;letter-spacing:0;color:var(--slate);font-size:12px;margin-top:2px}
+nav#steps{flex:1;display:flex;justify-content:center;align-items:center;gap:2px;min-width:0;overflow:hidden}
+.step{display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:7px 11px;border-radius:999px;
+  cursor:pointer;color:var(--slate);font-size:14px;white-space:nowrap;transition:background .25s,color .25s}
+.step:hover{background:var(--ice)}
+.step .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ice);color:var(--blue);
+  font-weight:700;font-size:12px;transition:background .25s,color .25s}
+.step.on{background:var(--ice);color:var(--navy);font-weight:600}
+.step.on .n{background:var(--blue);color:#fff}
+.step.done .n{background:var(--pale);color:var(--deep)}
+.sep{width:14px;height:2px;background:var(--line);flex:0 0 auto}
+.hbtn{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+.hbtn:hover{background:var(--ice)}
+.hbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* Zona principal */
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+#stage{position:relative;min-width:0;min-height:0}
+.scene{position:absolute;inset:14px 12px 10px 22px;opacity:0;transition:opacity .5s ease;pointer-events:none}
+.scene.on{opacity:1;pointer-events:auto}
+.scene > svg{width:100%;height:100%;display:block}
+.fade{transition:opacity .5s ease}
+
+/* Panel lateral */
+aside#panel{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#pbody{flex:1;overflow:auto;padding:26px 28px 10px;transition:opacity .3s}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--sky);text-transform:uppercase}
+#pbody h1{font-size:26px;line-height:1.18;margin:8px 0 12px;font-weight:700}
+.lead{font-size:16px;line-height:1.5;margin:0 0 12px;color:var(--navy)}
+ul.pts{margin:0 0 12px;padding:0;list-style:none}
+ul.pts li{position:relative;padding-left:18px;margin:0 0 8px;font-size:15px;line-height:1.45;color:#2B3D52}
+ul.pts li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--sky)}
+.note{background:var(--ice);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.45;margin:4px 0 12px;color:var(--deep)}
+.note b{color:var(--navy)}
+.try{font-size:13.5px;color:var(--slate);margin:0 0 12px}
+.try kbd{background:var(--ice);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12px;font-family:inherit;color:var(--navy)}
+.more{border:0;background:none;color:var(--blue);font-weight:600;cursor:pointer;padding:6px 0;font-size:14px}
+.detail{max-height:0;overflow:hidden;transition:max-height .4s ease;font-size:14px;line-height:1.5;color:#2B3D52}
+.detail.open{max-height:420px}
+.detail p{margin:6px 0 10px}
+.formula{font-family:Cambria,"Times New Roman",serif;font-style:italic;font-size:17px;color:var(--navy)}
+.live{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}
+.live h3{font-size:11.5px;letter-spacing:.14em;color:var(--slate);margin:0 0 8px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:14px;border-bottom:1px dashed #E7EEF5}
+.row span:last-child{font-weight:700;font-variant-numeric:tabular-nums;color:var(--deep)}
+.pnav{display:flex;gap:10px;padding:12px 28px 18px;border-top:1px solid var(--line)}
+.pnav button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;cursor:pointer;color:var(--navy);font-weight:600}
+.pnav button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.pnav button:disabled{opacity:.35;cursor:default}
+
+/* Barra inferior */
+footer#dock{display:grid;grid-template-columns:330px minmax(0,1fr) 250px;gap:22px;padding:14px 24px 16px;background:#fff;border-top:1px solid var(--line)}
+.ctrl{display:flex;flex-direction:column;gap:10px;justify-content:center}
+#btnC{position:relative;height:62px;border-radius:16px;border:0;cursor:pointer;background:var(--blue);color:#fff;font-size:19px;font-weight:700;
+  box-shadow:0 6px 18px rgba(31,111,178,.25);user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden;transition:transform .08s,background .2s}
+#btnC small{display:block;font-size:11.5px;font-weight:500;opacity:.85;margin-top:1px}
+#btnC.press{transform:scale(.98);background:var(--deep)}
+#btnC .fill{position:absolute;left:0;bottom:0;height:5px;background:var(--amberL);width:0%}
+.slider{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--slate)}
+.slider input{flex:1;accent-color:var(--blue)}
+.slider b{color:var(--navy);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.tog{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--slate);cursor:pointer}
+.tog input{accent-color:var(--blue);width:16px;height:16px}
+.strip{display:flex;flex-direction:column;min-width:0}
+.striphead{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--slate);margin-bottom:6px}
+.striphead b{color:var(--navy);font-size:14px}
+#chip{margin-left:auto;padding:4px 12px;border-radius:999px;font-weight:700;font-size:13px;background:var(--ice);color:var(--slate);transition:background .2s,color .2s}
+#chip.on{background:var(--blue);color:#fff}
+.cvbox{position:relative;min-height:0;min-width:0}
+.cvbox>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#strip{border-radius:12px;background:var(--bg)}
+.thr{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.thr .lab{font-size:13px;color:var(--slate)}
+.thr .big{font-size:30px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1}
+.thr input{accent-color:var(--navy)}
+.thr small{font-size:11.5px;color:var(--slate);line-height:1.35}
+
+/* Escenas HTML */
+.s3wrap{display:grid;grid-template-rows:auto 1fr;height:100%;gap:14px}
+.chain{display:flex;align-items:stretch;gap:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.chain .blk{flex:1;text-align:center;padding:8px 6px;border-radius:12px;font-size:13px;color:var(--slate);line-height:1.3}
+.chain .blk b{display:block;color:var(--navy);font-size:14.5px;margin-bottom:2px}
+.chain .blk.hl{background:var(--ice)}
+.chain .ar{align-self:center;color:var(--cel);font-size:22px;padding:0 2px}
+.chain .tag{font-size:11px;letter-spacing:.12em;color:var(--sky);font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg);align-self:center;margin-right:6px}
+.traces{display:grid;grid-template-rows:1fr 1fr 1fr;gap:10px;min-height:0}
+.tr{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-height:0}
+.tr .tl{display:flex;flex-direction:column;justify-content:center;font-size:13px;color:var(--slate);line-height:1.35}
+.tr .tl b{font-size:15.5px;color:var(--navy);margin-bottom:3px}
+.tr .tl .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ice);color:var(--blue);font-weight:700;font-size:12px;margin-bottom:6px}
+.tr.used{border-color:var(--sky);box-shadow:0 0 0 3px rgba(63,167,224,.12)}
+.tr.used .tl .num{background:var(--blue);color:#fff}
+
+.inset{position:absolute;right:12px;bottom:12px;width:min(340px,38%);height:118px;background:rgba(255,255,255,.94);border:1px solid var(--line);
+  border-radius:14px;padding:8px 12px;box-shadow:0 6px 18px rgba(11,37,69,.06)}
+.inset .il{font-size:12px;color:var(--slate)}
+.inset .il b{color:var(--navy)}
+.inset .cvbox{height:84px}
+.legend{position:absolute;left:12px;bottom:12px;display:flex;gap:16px;font-size:13px;color:var(--slate);background:rgba(255,255,255,.9);
+  padding:8px 14px;border-radius:12px;border:1px solid var(--line)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.badge{position:absolute;right:12px;top:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:13.5px;color:var(--deep);
+  box-shadow:0 6px 18px rgba(11,37,69,.05)}
+.badge b{color:var(--navy)}
+.gamewrap{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;gap:12px}
+.evchain{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ev{padding:9px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:13.5px;color:var(--slate);transition:all .25s}
+.ev b{color:var(--navy)}
+.ev.lit{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-2px);box-shadow:0 8px 18px rgba(31,111,178,.25)}
+.ev.lit b{color:#fff}
+.evar{color:var(--cel);font-size:18px}
+#game{border-radius:18px;border:1px solid var(--line)}
+
+/* Portada */
+#intro{position:fixed;inset:0;background:radial-gradient(1200px 600px at 75% 40%,#EAF5FC 0%,#F7FAFD 55%,#FFFFFF 100%);display:grid;place-items:center;z-index:20;transition:opacity .6s}
+#intro.hide{opacity:0;pointer-events:none}
+.icard{max-width:860px;padding:40px;text-align:left}
+.icard .k{font-size:13px;letter-spacing:.2em;color:var(--sky);font-weight:700}
+.icard h1{font-size:56px;margin:10px 0 6px;letter-spacing:-.01em}
+.icard h2{font-size:22px;font-weight:500;color:var(--deep);margin:0 0 26px;line-height:1.4}
+.icard .flow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 30px}
+.icard .flow span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;color:var(--deep)}
+#go{background:var(--blue);color:#fff;border:0;border-radius:14px;padding:16px 28px;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 10px 26px rgba(31,111,178,.28)}
+#go:hover{background:var(--deep)}
+.keys{margin-top:22px;font-size:13.5px;color:var(--slate)}
+.keys kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 7px;font-family:inherit;color:var(--navy);margin:0 2px}
+
+@keyframes dash{to{stroke-dashoffset:-24}}
+.flowline{stroke-dasharray:6 6;animation:dash .8s linear infinite}
+@media (max-width:1480px){ .step:not(.on) .t{display:none} }
+@media (max-width:1250px){ main{grid-template-columns:minmax(0,1fr) 340px} footer#dock{grid-template-columns:290px minmax(0,1fr) 220px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">ROBRAIN<small>Del músculo al juego · simulación del sistema</small></div>
+    <nav id="steps"></nav>
+    <button class="hbtn" id="btnSlow" title="Tecla L">Cámara lenta</button>
+    <button class="hbtn" id="btnFull" title="Tecla F">Pantalla completa</button>
+  </header>
+
+  <main>
+    <section id="stage">
+      <!-- Escena 1 y 2: brazo -->
+      <div class="scene" id="scArm" data-st="1 2">
+        <svg id="arm" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="legend fade" id="leg1"><span><i style="background:var(--amber)"></i>Impulso nervioso</span><span><i style="background:var(--amberL);box-shadow:0 0 6px var(--amber)"></i>Potencial de acción en las fibras</span></div>
+        <div class="inset fade" id="inset2" style="opacity:0"><div class="il"><b>Diferencia MID − END</b> · lo que mide el sensor</div><div class="cvbox"><canvas id="cvInset"></canvas></div></div>
+        <div class="badge fade" id="badge2" style="opacity:0"><b>El sensor solo mide.</b> No envía corriente al músculo.</div>
+      </div>
+
+      <!-- Escena 3: la señal dentro del sensor -->
+      <div class="scene" id="sc3" data-st="3">
+        <div class="s3wrap">
+          <div class="chain">
+            <div class="tag">MYOWARE 2.0</div>
+            <div class="blk"><b>Electrodos</b>MID y END</div><div class="ar">›</div>
+            <div class="blk"><b>Amplificador diferencial</b>×200 · 20 a 498 Hz</div><div class="ar">›</div>
+            <div class="blk"><b>Rectificación</b>todo positivo</div><div class="ar">›</div>
+            <div class="blk"><b>Envolvente</b>suavizado ≈ 3,6 Hz</div><div class="ar">›</div>
+            <div class="blk hl"><b>Salida ENV</b>hacia la ESP32-C3</div>
+          </div>
+          <div class="traces">
+            <div class="tr"><div class="tl"><span class="num">1</span><b>Señal cruda (RAW)</b>Amplificada y filtrada. Oscila muy rápido.</div><div class="cvbox"><canvas id="cvRaw"></canvas></div></div>
+            <div class="tr"><div class="tl"><span class="num">2</span><b>Rectificada (RECT)</b>Los valores negativos pasan a positivos.</div><div class="cvbox"><canvas id="cvRect"></canvas></div></div>
+            <div class="tr used"><div class="tl"><span class="num">3</span><b>Envolvente (ENV)</b>Una curva suave que sigue la fuerza. Es la que usa ROBRAIN.</div><div class="cvbox"><canvas id="cvEnv"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Escena 4: microcontrolador -->
+      <div class="scene" id="sc4" data-st="4"><svg id="svg4" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <!-- Escena 5: transmisión -->
+      <div class="scene" id="sc5" data-st="5"><svg id="svg5" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <!-- Escena 6: juego -->
+      <div class="scene" id="sc6" data-st="6">
+        <div class="gamewrap">
+          <div class="evchain">
+            <div class="ev" id="ev0"><b>1</b> Contracción</div><span class="evar">›</span>
+            <div class="ev" id="ev1"><b>2</b> El valor supera U</div><span class="evar">›</span>
+            <div class="ev" id="ev2"><b>3</b> El dato llega a la app</div><span class="evar">›</span>
+            <div class="ev" id="ev3"><b>4</b> ¡Explota un globo!</div>
+          </div>
+          <div class="cvbox"><canvas id="game"></canvas></div>
+        </div>
+      </div>
+      <!-- Escena 7: rehabilitación -->
+      <div class="scene" id="sc7" data-st="7"><svg id="svg7" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </section>
+
+    <aside id="panel">
+      <div id="pbody"></div>
+      <div class="pnav"><button id="prev">← Anterior</button><button id="next" class="primary">Siguiente →</button></div>
+    </aside>
+  </main>
+
+  <footer id="dock">
+    <div class="ctrl">
+      <button id="btnC"><span>Contraer</span><small>mantené presionado · barra espaciadora</small><span class="fill" id="cfill"></span></button>
+      <div class="slider">Fuerza <input type="range" id="force" min="10" max="100" value="70"><b id="forceV">70 %</b></div>
+      <label class="tog"><input type="checkbox" id="auto"> Contracciones automáticas <span style="opacity:.7">(A)</span></label>
+    </div>
+    <div class="strip">
+      <div class="striphead"><b>Actividad detectada por ROBRAIN</b><span>valor procesado en la manga · 0 a 4095</span><span id="chip">Relajado</span></div>
+      <div class="cvbox" style="flex:1"><canvas id="strip"></canvas></div>
+    </div>
+    <div class="thr">
+      <div class="lab">Umbral del paciente (U)</div>
+      <div class="big" id="thrV">800</div>
+      <input type="range" id="thr" min="100" max="3000" step="50" value="800">
+      <small>En ROBRAIN se calcula en la calibración de cada chico.</small>
+    </div>
+  </footer>
+</div>
+
+<div id="intro">
+  <div class="icard">
+    <div class="k">ROBRAIN · DEFENSA DE TESIS</div>
+    <h1>Del músculo al juego</h1>
+    <h2>Simulación interactiva de cómo ROBRAIN detecta la actividad eléctrica del músculo, la procesa y la convierte en una respuesta dentro del juego.</h2>
+    <div class="flow"><span>1 · Músculo</span><span>2 · Sensor</span><span>3 · Señal</span><span>4 · ESP32-C3</span><span>5 · Transmisión</span><span>6 · Juego</span><span>7 · Rehabilitación</span></div>
+    <button id="go">Iniciar experiencia</button>
+    <div class="keys"><kbd>Espacio</kbd> contraer · <kbd>←</kbd><kbd>→</kbd> etapas · <kbd>1</kbd>–<kbd>7</kbd> ir a una etapa · <kbd>A</kbd> automático · <kbd>L</kbd> cámara lenta · <kbd>F</kbd> pantalla completa</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ═════════════════════════════════════════════════════════════
+   ROBRAIN · Simulación EMG
+   Modelo: activación muscular → señal en la piel (RAW, ilustrativa) →
+   etapas del MyoWare 2.0 (RECT, ENV) → ADC de 12 bits en GPIO3 →
+   procesamiento de la manga (promedio sin extremos, resta del reposo,
+   ganancia ×2,2, filtro exponencial asimétrico) → comparación con U →
+   ESP-NOW a la central (~35/s y al cambiar de estado) → BLE a la app (~22/s).
+   Los valores siguen el firmware v5.0; la señal cruda es sintética.
+   ═════════════════════════════════════════════════════════════ */
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const fmt = n => Math.round(n).toLocaleString("es-AR");
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function gauss(){ let u = 0, v = 0; while(!u) u = Math.random(); while(!v) v = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function svgEl(tag, attrs = {}, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+/* ───────────── Estado de la simulación ───────────── */
+const S = {
+  t: 0, speed: 1, started: false, stage: 1,
+  hold: false, auto: false, force: 0.70, U: 800,
+  a: 0, hand: 0,
+  lp1: 0, lpSlow: 0, env: 0, raw: 0, rect: 0, envV: 0, adc: 0,
+  base: null, baseAcc: 0, baseN: 0, y: 0, active: false, espAcc: 0,
+  lastSend: -1, lastBle: -1, pkR: 0, pkEdge: 0, ble: 0,
+  reps: 0, peak: 0, tOn: 0, lastEdge: -10, contrUp: -10, aPrev: 0,
+  yL: 0,
+};
+const FS = 1000, NBUF = 4000;
+const rawB = new Float32Array(NBUF), rectB = new Float32Array(NBUF), envB = new Float32Array(NBUF);
+let bi = 0;
+const NY = 1300; const yB = new Float32Array(NY); let yi = 0;
+const KMAX = 1.25; // ENV en voltios con contracción máxima (modelo)
+let KV = 1, RAWSD = 1;
+
+// Calibración del modelo: amplitud de RAW y escala de ENV
+(function calib(){
+  let lp1 = 0, lps = 0, env = 0, s2 = 0, sr = 0, n = 0;
+  const aE = 1 - Math.exp(-2*Math.PI*3.6/FS);
+  for (let i = 0; i < 40000; i++){
+    const w = gauss(); lp1 += 0.45*(w - lp1); lps += 0.12*(lp1 - lps);
+    const r = (lp1 - lps); env += aE*(Math.abs(r) - env);
+    if (i > 5000){ s2 += r*r; sr += env; n++; }
+  }
+  RAWSD = Math.sqrt(s2/n); KV = KMAX/(sr/n);
+})();
+
+/* ───────────── Paso de simulación (1 ms) ───────────── */
+const AENV = 1 - Math.exp(-2*Math.PI*3.6/FS);
+const DT = 1/FS, TESP = 1/130;
+let autoPhase = 0;
+function target(){
+  if (S.auto){ autoPhase = (S.t % 2.8); return autoPhase < 1.25 ? S.force : 0; }
+  return S.hold ? S.force : 0;
+}
+function step1ms(){
+  S.t += DT;
+  const tg = target();
+  const tau = tg > S.a ? 0.11 : 0.17;
+  S.a += (tg - S.a)*(1 - Math.exp(-DT/tau));
+  S.hand += (S.a - S.hand)*(1 - Math.exp(-DT/0.14));
+  // Señal en la piel (ilustrativa): ruido de banda limitada modulado por la activación
+  const w = gauss(); S.lp1 += 0.45*(w - S.lp1); S.lpSlow += 0.12*(S.lp1 - S.lpSlow);
+  const A = 0.03 + 0.97*S.a;
+  S.raw = (S.lp1 - S.lpSlow)*A;
+  S.rect = Math.abs(S.raw);
+  S.env += AENV*(S.rect - S.env);
+  S.envV = S.env*KV;
+  rawB[bi] = S.raw; rectB[bi] = S.rect; envB[bi] = S.envV; bi = (bi + 1) % NBUF;
+  // Lazo de la manga (~130 veces por segundo)
+  S.espAcc += DT;
+  if (S.espAcc >= TESP){ S.espAcc -= TESP; espTick(); }
+  if (S.a > 0.15 && S.aPrev <= 0.15) S.contrUp = S.t;
+  S.aPrev = S.a;
+}
+function espTick(){
+  // ADC de 12 bits (0–4095) sobre la salida ENV, con atenuación de 11 dB (~3,1 V a fondo de escala)
+  const ideal = S.envV/3.1*4095 + 38;
+  const m = [];
+  for (let i = 0; i < 20; i++) m.push(ideal + gauss()*7);
+  m.sort((p, q) => p - q);
+  let sum = 0; for (let i = 1; i < 19; i++) sum += m[i];
+  const x = clamp(sum/18, 0, 4095);
+  S.adc = x;
+  if (S.base === null){ S.baseAcc += x; S.baseN++; if (S.baseN >= 100){ S.base = S.baseAcc/S.baseN; } S.y = 0; }
+  else {
+    const proc = clamp((x - S.base)*2.2, 0, 4095);
+    const al = proc > S.y ? 0.60 : 0.35;
+    S.y = S.y + al*(proc - S.y);
+  }
+  S.yL = clamp(S.yL*0.9 + Math.abs(gauss())*4, 0, 60);
+  yB[yi] = S.y; yi = (yi + 1) % NY;
+  S.peak = Math.max(S.peak, S.y);
+  const act = S.y >= S.U;
+  let edge = false;
+  if (act !== S.active){ edge = true; S.active = act; if (act) onRise(); }
+  if (act) S.tOn += TESP;
+  // ESP-NOW: cada ~28 ms o al instante si cambia el estado
+  if (edge || S.t - S.lastSend >= 0.028){
+    S.lastSend = S.t; S.pkR++; if (edge) S.pkEdge++;
+    packets.push({ link: "R", t0: S.t, v: S.y, edge });
+    if (Math.random() < 0.97) packets.push({ link: "L", t0: S.t + 0.011, v: S.yL, edge: false });
+  }
+  if (S.t - S.lastBle >= 0.045){ S.lastBle = S.t; S.ble++; packets.push({ link: "B", t0: S.t + 0.02, v: S.y, v2: S.yL, edge: false }); }
+}
+function onRise(){
+  S.reps++; S.lastEdge = S.t;
+  gameEvents.push(S.t + 0.07);
+  loopToken.push(S.t);
+}
+
+/* ───────────── Efectos visuales ───────────── */
+const packets = [], gameEvents = [], loopToken = [];
+
+/* ═════════════ ESCENA DEL BRAZO ═════════════ */
+const arm = $("#arm");
+const MID = [505, 300], END = [585, 297], REF = [432, 350];
+arm.innerHTML = `
+<defs>
+  <linearGradient id="skinG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBFDFF"/><stop offset="1" stop-color="#E8F0F7"/></linearGradient>
+  <linearGradient id="muscG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CC0EE"/><stop offset=".55" stop-color="#2F86C9"/><stop offset="1" stop-color="#1A5E9C"/></linearGradient>
+  <radialGradient id="padG"><stop offset="0" stop-color="#F7F9FB"/><stop offset="1" stop-color="#DCE4EC"/></radialGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<g id="armAll">
+  <ellipse cx="520" cy="420" rx="430" ry="22" fill="#0B2545" opacity=".05" filter="url(#soft)"/>
+  <path id="skin" fill="url(#skinG)" stroke="#BFD0E0" stroke-width="2"
+    d="M -20 172 C 110 160, 240 166, 330 190 C 385 202, 430 192, 520 204 C 620 218, 700 236, 768 244
+       C 790 232, 830 226, 866 232 L 868 338 C 836 345, 798 344, 770 330
+       C 700 336, 620 352, 520 360 C 430 366, 380 356, 335 352 C 250 362, 110 368, -20 362 Z"/>
+  <g id="bones" opacity=".55">
+    <rect x="-20" y="256" width="345" height="22" rx="11" fill="#E3EAF1" stroke="#CBD7E2"/>
+    <path d="M 345 258 C 480 252, 640 256, 760 262" stroke="#E3EAF1" stroke-width="15" fill="none" stroke-linecap="round"/>
+    <path d="M 345 258 C 480 252, 640 256, 760 262" stroke="#CBD7E2" stroke-width="1" fill="none" transform="translate(0,-7)"/>
+    <path d="M 340 306 C 480 312, 640 312, 758 308" stroke="#E3EAF1" stroke-width="15" fill="none" stroke-linecap="round"/>
+  </g>
+  <path d="M 30 222 C 120 190, 250 196, 318 232 C 250 262, 120 262, 30 222 Z" fill="#DCE6EF" opacity=".9"/>
+  <path d="M 300 200 C 420 202, 560 214, 740 250 C 600 236, 440 222, 300 214 Z" fill="#DCE6EF" opacity=".9"/>
+  <path id="nerve" d="M -20 312 C 100 312, 240 316, 335 316 C 380 316, 420 312, 470 306" fill="none" stroke="#E9A23B" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <g id="tendons" stroke="#A9C9E4" stroke-width="2.2" fill="none" stroke-linecap="round">
+    <path d="M 680 291 C 720 288, 748 270, 790 262"/><path d="M 682 292 C 722 290, 752 282, 800 282"/>
+    <path d="M 682 293 C 722 296, 752 300, 800 302"/><path d="M 680 294 C 720 300, 748 314, 790 320"/>
+  </g>
+  <g id="musc">
+    <path id="muscShape" fill="url(#muscG)" stroke="#155A96" stroke-width="1.6"
+      d="M 345 320 C 380 268, 450 246, 520 250 C 590 254, 640 272, 690 291 C 640 307, 590 330, 520 339 C 450 347, 380 342, 345 320 Z"/>
+    <g id="fibers"></g>
+    <g id="sparks" filter="url(#glow)"></g>
+  </g>
+  <g id="nerveDots" filter="url(#glow)"></g>
+  <g id="fingers"></g>
+  <g id="board" opacity="0">
+    <circle cx="${REF[0]}" cy="${REF[1]}" r="17" fill="url(#padG)" stroke="#B8C7D6"/>
+    <circle cx="${MID[0]}" cy="${MID[1]}" r="17" fill="url(#padG)" stroke="#B8C7D6"/>
+    <circle cx="${END[0]}" cy="${END[1]}" r="17" fill="url(#padG)" stroke="#B8C7D6"/>
+    <path d="M 488 312 L ${REF[0]} ${REF[1]}" stroke="#1F6FB2" stroke-width="22" stroke-linecap="round"/>
+    <path d="M 488 312 L ${REF[0]} ${REF[1]}" stroke="#F8FBFE" stroke-width="18.5" stroke-linecap="round"/>
+    <rect x="476" y="283" width="138" height="34" rx="10" fill="#F8FBFE" fill-opacity=".93" stroke="#1F6FB2" stroke-width="1.6"/>
+    <rect x="535" y="293" width="22" height="14" rx="2" fill="#1C2B3A"/>
+    <path id="cable" d="M 614 298 C 650 296, 660 250, 700 236 C 712 232, 722 231, 740 231" stroke="#5B6B7C" stroke-width="2.4" fill="none"/>
+    <g id="snaps"></g>
+    <g id="elecGlow" filter="url(#glow)"></g>
+  </g>
+  <g id="ripples"></g>
+  <g id="lab1" class="fade" font-size="16" fill="#0B2545">
+    <path d="M 560 158 L 520 250" stroke="#0B2545" stroke-width="1.2"/><circle cx="520" cy="250" r="3" fill="#0B2545"/>
+    <text x="560" y="140" font-weight="700" font-size="18">Músculos flexores del antebrazo</text>
+    <text x="560" y="160" fill="#5B6B7C" font-size="14">donde se mide la actividad</text>
+    <path d="M 150 365 L 170 316" stroke="#B57A1F" stroke-width="1.2"/>
+    <text x="40" y="392" fill="#B57A1F" font-size="15" font-weight="600">Nervio: lleva la orden del cerebro</text>
+    <path d="M 700 410 L 690 312" stroke="#7A8B99" stroke-width="1.2"/>
+    <text x="640" y="432" fill="#5B6B7C" font-size="14">Huesos: radio y cúbito</text>
+    <text x="842" y="392" fill="#5B6B7C" font-size="14" text-anchor="middle">La mano se cierra</text>
+    <text x="842" y="410" fill="#5B6B7C" font-size="14" text-anchor="middle">al contraer</text>
+    <text x="30" y="150" fill="#7A8B99" font-size="13">Vista anterior del brazo (palma hacia arriba) · esquema</text>
+  </g>
+  <g id="lab2" class="fade" opacity="0" fill="#0B2545" style="paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round">
+    <path d="M 482 225 L ${MID[0]} 284" stroke="#0B2545" stroke-width=".8"/>
+    <text x="482" y="212" font-size="9" font-weight="700" text-anchor="middle">MID</text>
+    <text x="482" y="222" font-size="7" fill="#5B6B7C" text-anchor="middle">centro del músculo</text>
+    <path d="M 612 252 L ${END[0]} 284" stroke="#0B2545" stroke-width=".8"/>
+    <text x="612" y="238" font-size="9" font-weight="700" text-anchor="middle">END</text>
+    <text x="612" y="248" font-size="7" fill="#5B6B7C" text-anchor="middle">alineado con las fibras</text>
+    <path d="M 352 380 L ${REF[0]-12} ${REF[1]+10}" stroke="#0B2545" stroke-width=".8"/>
+    <text x="308" y="390" font-size="9" font-weight="700">REF</text>
+    <text x="308" y="399" font-size="7" fill="#5B6B7C">referencia, fuera del vientre muscular</text>
+    <text x="545" y="279" font-size="8" fill="#1F6FB2" font-weight="700" text-anchor="middle">MyoWare 2.0</text>
+    <text x="738" y="226" font-size="7.5" fill="#5B6B7C" text-anchor="end">salida ENV → ESP32-C3</text>
+  </g>
+</g>`;
+
+// Fibras musculares (para la propagación de potenciales)
+const fibersG = $("#fibers");
+const fiberPts = [];
+for (let k = -3; k <= 3; k++){
+  const p = svgEl("path", {
+    d: `M 352 ${319 + k*2} C 410 ${296 + k*12}, 600 ${290 + k*10}, 686 ${291 + k*0.6}`,
+    fill: "none", stroke: "#FFFFFF", "stroke-width": 1.3, "stroke-opacity": .28, "stroke-linecap": "round"
+  }, fibersG);
+  const L = p.getTotalLength(), pts = [];
+  for (let i = 0; i <= 120; i++){ const q = p.getPointAtLength(L*i/120); pts.push([q.x, q.y]); }
+  fiberPts.push({ pts, L, el: p });
+}
+const nervePath = $("#nerve"); const NL = nervePath.getTotalLength();
+const nervePts = []; for (let i = 0; i <= 160; i++){ const q = nervePath.getPointAtLength(NL*i/160); nervePts.push([q.x, q.y]); }
+function samplePts(pts, s){ s = clamp(s, 0, 1)*(pts.length - 1); const i = Math.floor(s), f = s - i; const a = pts[i], b = pts[Math.min(i+1, pts.length-1)]; return [lerp(a[0], b[0], f), lerp(a[1], b[1], f)]; }
+
+// Dedos
+const fingG = $("#fingers");
+const FING = [[247, 78], [269, 90], [291, 86], [313, 68]].map(([cy, L]) => ({ cy, L,
+  el: svgEl("rect", { x: 862, y: cy - 9.8, width: L, height: 19.6, rx: 9.8, fill: "url(#skinG)", stroke: "#BFD0E0", "stroke-width": 1.6 }, fingG),
+  nail: svgEl("rect", { x: 862 + L - 16, y: cy - 6, width: 11, height: 12, rx: 5, fill: "#EEF3F8", stroke: "#D3DEE8", "stroke-width": 1 }, fingG) }));
+const thumb = svgEl("rect", { x: 792, y: 226, width: 64, height: 21, rx: 10.5, fill: "url(#skinG)", stroke: "#BFD0E0", "stroke-width": 1.6, transform: "rotate(-34 800 236)" }, fingG);
+fingG.insertBefore(thumb, fingG.firstChild);
+
+// Snaps y brillo de electrodos
+const snapsG = $("#snaps"), egG = $("#elecGlow");
+const glows = {};
+for (const [nm, p] of [["REF", REF], ["MID", MID], ["END", END]]){
+  svgEl("circle", { cx: p[0], cy: p[1], r: 6.2, fill: "#A8B6C4", stroke: "#7F8E9D", "stroke-width": 1 }, snapsG);
+  glows[nm] = svgEl("circle", { cx: p[0], cy: p[1], r: 8, fill: "#FFD27A", opacity: 0 }, egG);
+}
+
+// Pools de elementos animados
+function pool(parent, n, attrs){ const a = []; for (let i = 0; i < n; i++) a.push(svgEl("circle", Object.assign({ r: 0, cx: -50, cy: -50 }, attrs), parent)); return a; }
+const sparkEls = pool($("#sparks"), 220, { fill: "#FFE3A1" });
+const nerveEls = pool($("#nerveDots"), 40, { fill: "#F2B04A" });
+const ripEls = pool($("#ripples"), 30, { fill: "none", stroke: "#E9A23B", "stroke-width": 1.2 });
+const sparks = [], nerveImp = [], ripples = [];
+let nerveAcc = 0, sparkAcc = 0;
+let vb = [0, 0, 1000, 560];
+const VB = { 1: [0, 0, 1000, 560], 2: [300, 168, 440, 246] };
+
+function updArmFx(dt){
+  // Impulsos nerviosos: frecuencia creciente con la activación (ilustrativo)
+  const rate = S.a > 0.03 ? 2 + 26*S.a : 0;
+  nerveAcc += rate*dt;
+  while (nerveAcc >= 1){ nerveAcc -= 1; if (nerveImp.length < 40) nerveImp.push({ s: 0 }); }
+  for (let i = nerveImp.length - 1; i >= 0; i--){
+    const n = nerveImp[i]; n.s += dt*(1.6);
+    if (n.s >= 1){ nerveImp.splice(i, 1); for (let k = 0; k < 2 + Math.floor(S.a*4); k++) spawnSpark(); }
+  }
+  // Reclutamiento de unidades motoras: potenciales a lo largo de las fibras
+  sparkAcc += (70*S.a + (S.a > 0.03 ? 4 : 0))*dt;
+  while (sparkAcc >= 1){ sparkAcc -= 1; spawnSpark(); }
+  for (let i = sparks.length - 1; i >= 0; i--){
+    const p = sparks[i]; p.s += p.d*dt*0.9; p.life -= dt;
+    if (p.s <= 0 || p.s >= 1 || p.life <= 0){ sparks.splice(i, 1); continue; }
+    if (S.stage === 2 && !p.rip){
+      const q = samplePts(fiberPts[p.f].pts, p.s);
+      for (const e of [MID, END]) if (Math.hypot(q[0]-e[0], q[1]-e[1]) < 22 && ripples.length < 30){ ripples.push({ x: e[0], y: e[1], r: 4, a: .7 }); p.rip = true; }
+    }
+  }
+  for (let i = ripples.length - 1; i >= 0; i--){ const r = ripples[i]; r.r += 38*dt; r.a -= 1.1*dt; if (r.a <= 0) ripples.splice(i, 1); }
+}
+function spawnSpark(){
+  if (sparks.length >= 220) return;
+  const f = Math.floor(Math.random()*fiberPts.length);
+  const s0 = 0.40 + Math.random()*0.12; // zona de inervación
+  sparks.push({ f, s: s0, d: 1, life: 1.4, rip: false });
+  if (sparks.length < 220) sparks.push({ f, s: s0, d: -1, life: 1.4, rip: false });
+}
+function drawArm(dtR){
+  // Cámara (zoom en la etapa 2)
+  const tv = VB[S.stage] || VB[1], k = 1 - Math.exp(-dtR*3.2);
+  for (let i = 0; i < 4; i++) vb[i] = lerp(vb[i], tv[i], k);
+  arm.setAttribute("viewBox", vb.map(v => v.toFixed(2)).join(" "));
+  // Músculo: se acorta y engrosa al contraer
+  const sx = 1 - 0.035*S.a, sy = 1 + 0.13*S.a;
+  $("#musc").setAttribute("transform", `translate(345 320) scale(${sx.toFixed(4)} 1) translate(-345 -320) translate(0 295) scale(1 ${sy.toFixed(4)}) translate(0 -295)`);
+  $("#muscShape").setAttribute("filter", S.a > 0.2 ? "url(#glow)" : "");
+  for (const f of fiberPts) f.el.setAttribute("stroke-opacity", (0.22 + 0.4*S.a).toFixed(3));
+  // Chispas
+  for (let i = 0; i < sparkEls.length; i++){
+    const el = sparkEls[i];
+    if (i < sparks.length){ const p = sparks[i]; const q = samplePts(fiberPts[p.f].pts, p.s); el.setAttribute("cx", q[0].toFixed(1)); el.setAttribute("cy", q[1].toFixed(1)); el.setAttribute("r", S.stage === 2 ? 1.7 : 2.6); }
+    else if (el.getAttribute("r") !== "0") el.setAttribute("r", 0);
+  }
+  for (let i = 0; i < nerveEls.length; i++){
+    const el = nerveEls[i];
+    if (i < nerveImp.length){ const q = samplePts(nervePts, nerveImp[i].s); el.setAttribute("cx", q[0].toFixed(1)); el.setAttribute("cy", q[1].toFixed(1)); el.setAttribute("r", S.stage === 2 ? 2.2 : 4); }
+    else if (el.getAttribute("r") !== "0") el.setAttribute("r", 0);
+  }
+  for (let i = 0; i < ripEls.length; i++){
+    const el = ripEls[i];
+    if (i < ripples.length){ const r = ripples[i]; el.setAttribute("cx", r.x); el.setAttribute("cy", r.y); el.setAttribute("r", r.r.toFixed(1)); el.setAttribute("stroke-opacity", Math.max(0, r.a).toFixed(2)); }
+    else if (el.getAttribute("r") !== "0") el.setAttribute("r", 0);
+  }
+  // Mano: los dedos se acortan en perspectiva al cerrarse
+  const c = clamp(S.hand, 0, 1);
+  for (const f of FING){ const L = f.L*(1 - 0.58*c); f.el.setAttribute("width", L.toFixed(1)); f.nail.setAttribute("x", (862 + L - 16).toFixed(1)); f.nail.setAttribute("opacity", (1 - c*0.9).toFixed(2)); }
+  thumb.setAttribute("width", (64*(1 - 0.38*c)).toFixed(1));
+  // Electrodos: brillo según la envolvente medida
+  const g = clamp(S.envV/KMAX, 0, 1);
+  glows.MID.setAttribute("opacity", (g*0.85).toFixed(2)); glows.END.setAttribute("opacity", (g*0.85).toFixed(2));
+}
+
+/* ═════════════ GRÁFICOS (canvas) ═════════════ */
+function fitCanvas(cv){
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(r.width*d)), h = Math.max(10, Math.round(r.height*d));
+  if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  const ctx = cv.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0);
+  return [ctx, r.width, r.height];
+}
+function drawTrace(cv, buf, opt){
+  const [ctx, W, H] = fitCanvas(cv);
+  ctx.clearRect(0, 0, W, H);
+  const N = opt.n, cols = Math.max(2, Math.floor(W));
+  const lo = opt.lo, hi = opt.hi, Y = v => H - 6 - (v - lo)/(hi - lo)*(H - 12);
+  // grilla
+  ctx.strokeStyle = "#E9F0F6"; ctx.lineWidth = 1;
+  for (const g of opt.grid || []){ ctx.beginPath(); ctx.moveTo(0, Y(g)); ctx.lineTo(W, Y(g)); ctx.stroke(); }
+  if (opt.zero){ ctx.strokeStyle = "#D5E1EC"; ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(W, Y(0)); ctx.stroke(); }
+  ctx.fillStyle = opt.color; ctx.strokeStyle = opt.color;
+  if (opt.mode === "minmax"){
+    for (let x = 0; x < cols; x++){
+      const a0 = Math.floor(x*N/cols), a1 = Math.max(a0 + 1, Math.floor((x + 1)*N/cols));
+      let mn = 1e9, mx = -1e9;
+      for (let j = a0; j < a1; j++){ const v = buf[(bi - N + j + NBUF) % NBUF]; if (v < mn) mn = v; if (v > mx) mx = v; }
+      const y1 = Y(mx), y2 = Y(mn); ctx.fillRect(x, y1, 1, Math.max(1, y2 - y1));
+    }
+  } else {
+    ctx.lineWidth = opt.lw || 2.6; ctx.beginPath();
+    for (let x = 0; x < cols; x++){ const j = Math.floor(x*N/cols); const v = buf[(bi - N + j + NBUF) % NBUF]; const y = Y(v); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+    if (opt.fill){ ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fillStyle = opt.fill; ctx.fill(); }
+  }
+  if (opt.labels){ ctx.fillStyle = "#7A8B99"; ctx.font = "11px Segoe UI, system-ui, sans-serif"; for (const [v, t] of opt.labels) ctx.fillText(t, 4, Y(v) - 3); }
+}
+function drawStrip(){
+  const cv = $("#strip"), [ctx, W, H] = fitCanvas(cv);
+  ctx.clearRect(0, 0, W, H);
+  const N = 780, pad = 8, Y = v => H - pad - v/4095*(H - 2*pad);
+  ctx.strokeStyle = "#E6EEF5"; ctx.lineWidth = 1;
+  for (const g of [1000, 2000, 3000]){ ctx.beginPath(); ctx.moveTo(0, Y(g)); ctx.lineTo(W, Y(g)); ctx.stroke(); }
+  const pts = [];
+  for (let x = 0; x <= W; x += 2){ const j = Math.floor(x/W*(N - 1)); pts.push([x, Y(yB[(yi - N + j + NY) % NY])]); }
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+  ctx.fillStyle = "rgba(63,167,224,.16)"; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, Y(S.U)); ctx.clip();
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+  ctx.fillStyle = "rgba(31,111,178,.38)"; ctx.fill(); ctx.restore();
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.strokeStyle = "#1F6FB2"; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.setLineDash([7, 6]); ctx.strokeStyle = "#0B2545"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(0, Y(S.U)); ctx.lineTo(W, Y(S.U)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#0B2545"; ctx.font = "600 12px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "right";
+  ctx.fillText("U = " + fmt(S.U), W - 8, Y(S.U) - 6); ctx.textAlign = "left";
+  ctx.fillStyle = "#7A8B99"; ctx.font = "11px Segoe UI, system-ui, sans-serif"; ctx.fillText("últimos 6 s", 8, 16);
+}
+
+/* ═════════════ ESCENA 4 · ESP32-C3 ═════════════ */
+const s4 = $("#svg4");
+const P4 = [["Medir", "20 lecturas en 5 ms"], ["Limpiar", "se descartan los valores extremos"], ["Restar el reposo", "reposo medido al encender"], ["Amplificar", "× 2,2"], ["Suavizar", "α = 0,60 al subir · 0,35 al bajar"]];
+s4.innerHTML = `
+<g font-family="Segoe UI, system-ui, sans-serif">
+  <rect x="18" y="214" width="160" height="122" rx="16" fill="#fff" stroke="#DCE7F1"/>
+  <text x="98" y="246" text-anchor="middle" font-size="16" font-weight="700" fill="#0B2545">MyoWare 2.0</text>
+  <text x="98" y="267" text-anchor="middle" font-size="13" fill="#5B6B7C">salida ENV</text>
+  <text id="s4v" x="98" y="310" text-anchor="middle" font-size="26" font-weight="700" fill="#1F6FB2">0,00 V</text>
+  <line x1="178" y1="275" x2="214" y2="275" stroke="#3FA7E0" stroke-width="3" class="flowline"/>
+  <rect x="214" y="140" width="236" height="270" rx="18" fill="#0B2545"/>
+  <g fill="#9ED3F0">${Array.from({ length: 8 }, (_, i) => `<rect x="${226 + i*27}" y="128" width="10" height="14" rx="2"/><rect x="${226 + i*27}" y="408" width="10" height="14" rx="2"/>`).join("")}</g>
+  <text x="332" y="178" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">ESP32-C3</text>
+  <text x="332" y="199" text-anchor="middle" font-size="13" fill="#9ED3F0">SuperMini · en la manga</text>
+  <rect x="246" y="216" width="172" height="28" rx="8" fill="#134074"/>
+  <text x="332" y="235" text-anchor="middle" font-size="13" fill="#fff">GPIO3 · ADC de 12 bits</text>
+  <text id="s4adc" x="332" y="310" text-anchor="middle" font-size="50" font-weight="800" fill="#fff">0</text>
+  <text x="332" y="336" text-anchor="middle" font-size="12.5" fill="#9ED3F0">escala de 0 a 4095</text>
+  <rect x="246" y="356" width="172" height="10" rx="5" fill="#134074"/>
+  <rect id="s4bar" x="246" y="356" width="0" height="10" rx="5" fill="#3FA7E0"/>
+  <line x1="450" y1="275" x2="486" y2="275" stroke="#3FA7E0" stroke-width="3" class="flowline"/>
+  <g id="s4pipe"></g>
+  <text x="620" y="512" text-anchor="middle" font-size="13" fill="#5B6B7C">Se repite unas 130 veces por segundo</text>
+  <line x1="752" y1="275" x2="788" y2="275" stroke="#3FA7E0" stroke-width="3" class="flowline"/>
+  <rect x="788" y="104" width="196" height="336" rx="18" fill="#fff" stroke="#DCE7F1"/>
+  <text x="886" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#0B2545">¿Supera el umbral?</text>
+  <rect x="816" y="158" width="40" height="216" rx="10" fill="#EAF5FC"/>
+  <rect id="s4g" x="816" y="374" width="40" height="0" rx="10" fill="#3FA7E0"/>
+  <line id="s4u" x1="806" x2="866" y1="300" y2="300" stroke="#0B2545" stroke-width="2.2" stroke-dasharray="5 4"/>
+  <text id="s4ul" x="870" y="304" font-size="12" font-weight="700" fill="#0B2545">U</text>
+  <text x="926" y="196" text-anchor="middle" font-size="12" fill="#5B6B7C">valor</text>
+  <text id="s4y" x="926" y="224" text-anchor="middle" font-size="25" font-weight="800" fill="#1F6FB2">0</text>
+  <text x="926" y="262" text-anchor="middle" font-size="12" fill="#5B6B7C">umbral U</text>
+  <text id="s4uv" x="926" y="288" text-anchor="middle" font-size="20" font-weight="700" fill="#0B2545">800</text>
+  <rect id="s4st" x="806" y="392" width="160" height="32" rx="16" fill="#EAF5FC"/>
+  <text id="s4stt" x="886" y="413" text-anchor="middle" font-size="14" font-weight="700" fill="#5B6B7C">Relajado</text>
+</g>`;
+const pipe = $("#s4pipe"), p4box = [];
+P4.forEach(([t, d], i) => {
+  const y = 70 + i*84;
+  const r = svgEl("rect", { x: 488, y, width: 264, height: 72, rx: 14, fill: "#fff", stroke: "#DCE7F1" }, pipe);
+  svgEl("circle", { cx: 518, cy: y + 36, r: 15, fill: "#EAF5FC" }, pipe);
+  const n = svgEl("text", { x: 518, y: y + 41, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#1F6FB2" }, pipe); n.textContent = i + 1;
+  const tt = svgEl("text", { x: 544, y: y + 32, "font-size": 15.5, "font-weight": 700, fill: "#0B2545" }, pipe); tt.textContent = t;
+  const dd = svgEl("text", { x: 544, y: y + 53, "font-size": 12.5, fill: "#5B6B7C", id: "s4d" + i }, pipe); dd.textContent = d;
+  p4box.push(r);
+});
+function drawS4(){
+  $("#s4v").textContent = S.envV.toFixed(2).replace(".", ",") + " V";
+  $("#s4adc").textContent = fmt(S.adc);
+  $("#s4bar").setAttribute("width", (172*S.adc/4095).toFixed(1));
+  if (S.base !== null) $("#s4d2").textContent = "reposo medido: " + fmt(S.base);
+  const lit = Math.floor(S.t*7) % 5;
+  p4box.forEach((r, i) => { r.setAttribute("fill", i === lit ? "#EAF5FC" : "#fff"); r.setAttribute("stroke", i === lit ? "#3FA7E0" : "#DCE7F1"); });
+  const gy = v => 374 - clamp(v/4095, 0, 1)*216;
+  $("#s4g").setAttribute("y", gy(S.y).toFixed(1)); $("#s4g").setAttribute("height", (374 - gy(S.y)).toFixed(1));
+  $("#s4g").setAttribute("fill", S.active ? "#1F6FB2" : "#3FA7E0");
+  const uy = gy(S.U); $("#s4u").setAttribute("y1", uy); $("#s4u").setAttribute("y2", uy); $("#s4ul").setAttribute("y", uy + 4);
+  $("#s4y").textContent = fmt(S.y); $("#s4uv").textContent = fmt(S.U);
+  $("#s4st").setAttribute("fill", S.active ? "#1F6FB2" : "#EAF5FC");
+  $("#s4stt").setAttribute("fill", S.active ? "#fff" : "#5B6B7C");
+  $("#s4stt").textContent = S.active ? "Contraído" : "Relajado";
+}
+
+/* ═════════════ ESCENA 5 · TRANSMISIÓN ═════════════ */
+const s5 = $("#svg5");
+s5.innerHTML = `
+<g font-family="Segoe UI, system-ui, sans-serif">
+  <path id="l2" d="M 210 150 C 300 150, 340 238, 420 246" fill="none" stroke="#D6ECF9" stroke-width="3"/>
+  <path id="l1" d="M 210 372 C 300 372, 340 292, 420 290" fill="none" stroke="#9ED3F0" stroke-width="3.5"/>
+  <path id="l3" d="M 580 250 C 640 236, 690 236, 744 244" fill="none" stroke="#9ED3F0" stroke-width="3.5"/>
+  <path d="M 568 324 C 600 380, 690 372, 752 340" fill="none" stroke="#A8B6C4" stroke-width="3"/>
+  <path d="M 500 326 L 500 446" fill="none" stroke="#C9D6E2" stroke-width="2.5" stroke-dasharray="6 6"/>
+  <text x="232" y="420" font-size="13" font-weight="700" fill="#1F6FB2">ESP-NOW · 2,4 GHz</text>
+  <text x="232" y="438" font-size="12" fill="#5B6B7C">~35 paquetes/s y al cambiar de estado</text>
+  <text x="232" y="455" font-size="12" fill="#5B6B7C">cada paquete se confirma</text>
+  <text x="662" y="206" text-anchor="middle" font-size="13" font-weight="700" fill="#1F6FB2">Bluetooth LE</text>
+  <text x="662" y="223" text-anchor="middle" font-size="12" fill="#5B6B7C">1 conexión · ~22 envíos/s</text>
+  <text x="664" y="392" text-anchor="middle" font-size="12" fill="#7A8B99">USB · alimentación</text>
+  <text x="510" y="400" font-size="12" fill="#7A8B99">ESP-NOW</text>
+
+  <g opacity=".62">
+    <rect x="30" y="104" width="180" height="92" rx="16" fill="#fff" stroke="#DCE7F1"/>
+    <text x="120" y="140" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2545">Manga izquierda</text>
+    <text x="120" y="160" text-anchor="middle" font-size="12" fill="#5B6B7C">ESP32-C3 · MyoWare</text>
+    <text x="120" y="178" text-anchor="middle" font-size="12" fill="#5B6B7C">brazo en reposo</text>
+  </g>
+  <rect x="30" y="314" width="180" height="116" rx="16" fill="#fff" stroke="#1F6FB2" stroke-width="2"/>
+  <text x="120" y="346" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2545">Manga derecha</text>
+  <text x="120" y="366" text-anchor="middle" font-size="12" fill="#5B6B7C">ESP32-C3 · MyoWare</text>
+  <text x="120" y="384" text-anchor="middle" font-size="12" fill="#5B6B7C">batería LiPo 500 mAh</text>
+  <text id="s5vR" x="120" y="414" text-anchor="middle" font-size="17" font-weight="800" fill="#1F6FB2">0</text>
+
+  <rect x="420" y="214" width="160" height="112" rx="16" fill="#1F6FB2"/>
+  <text x="500" y="254" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">Central</text>
+  <text x="500" y="275" text-anchor="middle" font-size="12.5" fill="#D6ECF9">ESP32-C3</text>
+  <text x="500" y="294" text-anchor="middle" font-size="12" fill="#D6ECF9">junta los dos brazos</text>
+  <rect id="s5cg" x="420" y="214" width="160" height="112" rx="16" fill="none" stroke="#FFD27A" stroke-width="4" opacity="0"/>
+
+  <rect x="420" y="446" width="160" height="62" rx="14" fill="#fff" stroke="#DCE7F1" opacity=".7"/>
+  <text x="500" y="474" text-anchor="middle" font-size="14" font-weight="700" fill="#0B2545" opacity=".7">Auto</text>
+  <text x="500" y="493" text-anchor="middle" font-size="12" fill="#5B6B7C" opacity=".8">solo en modo auto</text>
+
+  <rect x="744" y="166" width="226" height="156" rx="12" fill="#0B2545"/>
+  <rect x="756" y="178" width="202" height="132" rx="5" fill="#fff"/>
+  <path d="M 728 322 L 986 322 L 970 340 L 744 340 Z" fill="#C9D6E2"/>
+  <text x="857" y="198" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0B2545">App ROBRAIN · Chrome</text>
+  <rect x="796" y="212" width="34" height="80" rx="6" fill="#EAF5FC"/><rect id="s5bL" x="796" y="292" width="34" height="0" rx="6" fill="#9ED3F0"/>
+  <rect x="884" y="212" width="34" height="80" rx="6" fill="#EAF5FC"/><rect id="s5bR" x="884" y="292" width="34" height="0" rx="6" fill="#1F6FB2"/>
+  <line id="s5u" x1="786" x2="928" y1="260" y2="260" stroke="#0B2545" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="813" y="305" text-anchor="middle" font-size="10.5" fill="#5B6B7C">Izq.</text>
+  <text x="901" y="305" text-anchor="middle" font-size="10.5" fill="#5B6B7C">Der.</text>
+  <text x="857" y="364" text-anchor="middle" font-size="13" fill="#5B6B7C">Computadora con la app web</text>
+
+  <g id="pk"></g>
+  <text id="s5cnt" x="30" y="528" font-size="13" fill="#0B2545"></text>
+  <text x="30" y="548" font-size="12" fill="#7A8B99">Animación ilustrativa: en la realidad cada dato tarda milisegundos. Con la cámara lenta se ve cada paquete.</text>
+</g>`;
+const L1 = $("#l1"), L2 = $("#l2"), L3 = $("#l3");
+const LINKS = { R: { el: L1, L: L1.getTotalLength() }, L: { el: L2, L: L2.getTotalLength() }, B: { el: L3, L: L3.getTotalLength() } };
+const pkG = $("#pk"), pkPool = [];
+for (let i = 0; i < 90; i++){
+  const g = svgEl("g", { opacity: 0 }, pkG);
+  const c = svgEl("circle", { r: 5, fill: "#3FA7E0" }, g);
+  const r = svgEl("rect", { x: -27, y: -11, width: 54, height: 22, rx: 11, fill: "#fff", stroke: "#3FA7E0", "stroke-width": 1.6 }, g);
+  const t = svgEl("text", { "text-anchor": "middle", y: 4, "font-size": 11, "font-weight": 700, fill: "#0B2545", "font-family": "Segoe UI, system-ui, sans-serif" }, g);
+  pkPool.push({ g, c, r, t });
+}
+const TRAVEL = 0.12;
+let centralFlash = 0;
+function drawS5(){
+  const slow = S.speed < 1; let k = 0;
+  for (const p of packets){
+    const u = (S.t - p.t0)/TRAVEL;
+    if (u < 0 || u > 1 || k >= pkPool.length) continue;
+    const L = LINKS[p.link], q = L.el.getPointAtLength(L.L*u), e = pkPool[k++];
+    e.g.setAttribute("transform", `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`);
+    e.g.setAttribute("opacity", p.link === "L" ? .55 : 1);
+    const col = p.edge ? "#E9A23B" : (p.link === "B" ? "#1F6FB2" : "#3FA7E0");
+    if (slow){
+      e.c.setAttribute("r", 0); e.r.setAttribute("stroke", col); e.r.setAttribute("width", p.link === "B" ? 86 : 54); e.r.setAttribute("x", p.link === "B" ? -43 : -27); e.r.setAttribute("opacity", 1);
+      e.t.textContent = p.link === "B" ? `I ${fmt(p.v2)} · D ${fmt(p.v)}` : (p.edge ? "¡cambio!" : fmt(p.v));
+    } else { e.c.setAttribute("r", p.edge ? 7 : 4.5); e.c.setAttribute("fill", col); e.r.setAttribute("opacity", 0); e.t.textContent = ""; }
+  }
+  for (; k < pkPool.length; k++) pkPool[k].g.setAttribute("opacity", 0);
+  $("#s5vR").textContent = "valor: " + fmt(S.y);
+  const bh = v => clamp(v/4095, 0, 1)*80;
+  $("#s5bR").setAttribute("y", 292 - bh(S.y)); $("#s5bR").setAttribute("height", bh(S.y));
+  $("#s5bL").setAttribute("y", 292 - bh(S.yL)); $("#s5bL").setAttribute("height", bh(S.yL));
+  const uy = 292 - bh(S.U); $("#s5u").setAttribute("y1", uy); $("#s5u").setAttribute("y2", uy);
+  $("#s5cg").setAttribute("opacity", clamp(1 - (S.t - S.lastEdge)/0.5, 0, 1).toFixed(2));
+  $("#s5cnt").textContent = `Paquetes ESP-NOW de la manga derecha: ${fmt(S.pkR)}  ·  por cambio de estado: ${fmt(S.pkEdge)}  ·  envíos Bluetooth a la app: ${fmt(S.ble)}`;
+}
+
+/* ═════════════ ESCENA 6 · JUEGO ═════════════ */
+const G = { balloons: [], parts: [], score: 0, spawnAcc: 0.6, popT: -10, msg: -10 };
+const BCOL = ["#3FA7E0", "#1F6FB2", "#6CC0EE", "#E9A23B", "#134074"];
+function gameStep(dt, W, H){
+  if (G.balloons.length === 0 && G.parts.length === 0 && !G.seeded){
+    G.seeded = true;
+    [0.35, 0.6, 0.85].forEach((f, i) => G.balloons.push({ x: W*(0.25 + 0.25*i), y: H*f, vy: 52 + Math.random()*22, r: 32, c: BCOL[i], ph: Math.random()*6 }));
+  }
+  G.spawnAcc += dt;
+  if (G.spawnAcc > 1.0 && G.balloons.length < 7){
+    G.spawnAcc = 0;
+    G.balloons.push({ x: W*(0.18 + Math.random()*0.64), y: H + 50, vy: 52 + Math.random()*22, r: 30 + Math.random()*8, c: BCOL[Math.floor(Math.random()*BCOL.length)], ph: Math.random()*6 });
+  }
+  for (const b of G.balloons){ b.y -= b.vy*dt; b.ph += dt*1.6; }
+  G.balloons = G.balloons.filter(b => b.y > -60);
+  while (gameEvents.length && gameEvents[0] <= S.t){
+    gameEvents.shift();
+    let idx = -1, ly = -1;
+    G.balloons.forEach((b, i) => { if (b.y < H - 10 && b.y > ly){ ly = b.y; idx = i; } });
+    if (idx >= 0){
+      const b = G.balloons[idx]; G.balloons.splice(idx, 1); G.score += 25; G.popT = S.t;
+      for (let k = 0; k < 22; k++){ const an = Math.random()*Math.PI*2, sp = 60 + Math.random()*160; G.parts.push({ x: b.x, y: b.y, vx: Math.cos(an)*sp, vy: Math.sin(an)*sp, l: 0.7, c: b.c }); }
+    } else G.msg = S.t;
+  }
+  for (const p of G.parts){ p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 220*dt; p.l -= dt; }
+  G.parts = G.parts.filter(p => p.l > 0);
+}
+function drawGame(dt){
+  const cv = $("#game"), [ctx, W, H] = fitCanvas(cv);
+  gameStep(dt, W, H);
+  const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#DDF0FB"); sky.addColorStop(1, "#F7FBFE");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#E3EFF8";
+  ctx.beginPath(); ctx.moveTo(0, H*0.82); ctx.bezierCurveTo(W*0.25, H*0.70, W*0.45, H*0.86, W*0.7, H*0.76); ctx.bezierCurveTo(W*0.85, H*0.71, W*0.95, H*0.78, W, H*0.75); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  ctx.fillStyle = "#D2E6F4";
+  ctx.beginPath(); ctx.moveTo(0, H*0.9); ctx.bezierCurveTo(W*0.3, H*0.84, W*0.6, H*0.94, W, H*0.86); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  for (const b of G.balloons){
+    const x = b.x + Math.sin(b.ph)*6;
+    ctx.strokeStyle = "rgba(11,37,69,.35)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x, b.y + b.r*1.15); ctx.quadraticCurveTo(x - 8, b.y + b.r*1.7, x + 4, b.y + b.r*2.3); ctx.stroke();
+    const gr = ctx.createRadialGradient(x - b.r*0.35, b.y - b.r*0.45, 2, x, b.y, b.r*1.2);
+    gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.25, b.c); gr.addColorStop(1, b.c);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, b.y, b.r, b.r*1.15, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = b.c; ctx.beginPath(); ctx.moveTo(x - 5, b.y + b.r*1.15 + 5); ctx.lineTo(x + 5, b.y + b.r*1.15 + 5); ctx.lineTo(x, b.y + b.r*1.12); ctx.fill();
+  }
+  for (const p of G.parts){ ctx.globalAlpha = clamp(p.l/0.7, 0, 1); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI*2); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  // HUD
+  ctx.fillStyle = "rgba(255,255,255,.92)"; roundRect(ctx, 16, 16, 230, 74, 14); ctx.fill();
+  ctx.fillStyle = "#5B6B7C"; ctx.font = "13px Segoe UI, system-ui, sans-serif"; ctx.fillText("Estallido de Globos · brazo derecho", 30, 40);
+  ctx.fillStyle = "#0B2545"; ctx.font = "800 28px Segoe UI, system-ui, sans-serif"; ctx.fillText(fmt(G.score) + " pts", 30, 76);
+  ctx.fillStyle = "rgba(255,255,255,.92)"; roundRect(ctx, W - 196, 16, 180, 74, 14); ctx.fill();
+  ctx.fillStyle = "#5B6B7C"; ctx.font = "13px Segoe UI, system-ui, sans-serif"; ctx.fillText("Repeticiones", W - 182, 40);
+  ctx.fillStyle = "#1F6FB2"; ctx.font = "800 28px Segoe UI, system-ui, sans-serif"; ctx.fillText(fmt(S.reps), W - 182, 76);
+  if (S.t - G.msg < 1){ ctx.fillStyle = "#5B6B7C"; ctx.font = "600 15px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Sin globos a la vista: probá de nuevo cuando suba uno", W/2, H - 22); ctx.textAlign = "left"; }
+  if (S.active && S.t - S.lastEdge > 0.6){ ctx.fillStyle = "#134074"; ctx.font = "600 15px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Mantener la fuerza no repite la acción: relajá y volvé a contraer", W/2, 32 + 74 + 12); ctx.textAlign = "left"; }
+  // Cadena de eventos
+  const lit = [S.t - S.contrUp < 0.9, S.t - S.lastEdge < 0.9, S.t - (S.lastEdge + 0.07) < 0.9 && S.t >= S.lastEdge + 0.07, S.t - G.popT < 0.9];
+  lit.forEach((v, i) => $("#ev" + i).classList.toggle("lit", v));
+}
+function roundRect(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+/* ═════════════ ESCENA 7 · REHABILITACIÓN ═════════════ */
+const s7 = $("#svg7");
+const LOOP = [["Intención", "de mover"], ["Contracción", "muscular"], ["ROBRAIN detecta", "y procesa"], ["Respuesta inmediata", "en el juego"], ["Motivación", "para seguir"], ["Nueva", "repetición"]];
+const CX = 500, CY = 282, RR = 172;
+let s7html = `<g font-family="Segoe UI, system-ui, sans-serif">
+  <circle cx="${CX}" cy="${CY}" r="${RR}" fill="none" stroke="#D6ECF9" stroke-width="10"/>
+  <circle id="s7arc" cx="${CX}" cy="${CY}" r="${RR}" fill="none" stroke="#3FA7E0" stroke-width="10" stroke-linecap="round"
+    stroke-dasharray="0 ${2*Math.PI*RR}" transform="rotate(-90 ${CX} ${CY})"/>
+  <circle cx="${CX}" cy="${CY}" r="112" fill="#fff" stroke="#DCE7F1"/>
+  <text x="${CX}" y="${CY - 38}" text-anchor="middle" font-size="13" font-weight="700" fill="#3FA7E0" letter-spacing="1.5">RETROALIMENTACIÓN</text>
+  <text x="${CX}" y="${CY - 20}" text-anchor="middle" font-size="13" font-weight="700" fill="#3FA7E0" letter-spacing="1.5">INMEDIATA</text>
+  <text id="s7n" x="${CX}" y="${CY + 30}" text-anchor="middle" font-size="50" font-weight="800" fill="#0B2545">0</text>
+  <text x="${CX}" y="${CY + 56}" text-anchor="middle" font-size="12.5" fill="#5B6B7C">repeticiones en esta</text>
+  <text x="${CX}" y="${CY + 72}" text-anchor="middle" font-size="12.5" fill="#5B6B7C">demostración</text>`;
+LOOP.forEach(([a, b], i) => {
+  const an = (-90 + i*60)*Math.PI/180, x = CX + RR*Math.cos(an), y = CY + RR*Math.sin(an);
+  const lx = CX + (RR + 66)*Math.cos(an), ly = CY + (RR + 52)*Math.sin(an);
+  const anc = Math.abs(Math.cos(an)) < 0.2 ? "middle" : (Math.cos(an) > 0 ? "start" : "end");
+  const dx = anc === "start" ? -14 : anc === "end" ? 14 : 0;
+  const yo = Math.sin(an) < -0.9 ? -12 : Math.sin(an) > 0.9 ? 8 : -4;
+  s7html += `<circle id="s7c${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="34" fill="#fff" stroke="#9ED3F0" stroke-width="2.5"/>
+    <text id="s7t${i}" x="${x.toFixed(1)}" y="${(y + 6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="800" fill="#1F6FB2">${i + 1}</text>
+    <text x="${(lx + dx).toFixed(1)}" y="${(ly + yo).toFixed(1)}" text-anchor="${anc}" font-size="16" font-weight="700" fill="#0B2545">${a}</text>
+    <text x="${(lx + dx).toFixed(1)}" y="${(ly + yo + 19).toFixed(1)}" text-anchor="${anc}" font-size="14" fill="#5B6B7C">${b}</text>`;
+});
+s7html += `<circle id="s7tok" r="11" fill="#E9A23B" filter="url(#g7)" cx="${CX}" cy="${CY - RR}" opacity="0"/>
+  <defs><filter id="g7" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></g>`;
+s7.innerHTML = s7html;
+function drawS7(){
+  $("#s7n").textContent = fmt(S.reps);
+  const last = loopToken.length ? loopToken[loopToken.length - 1] : -10;
+  const u = (S.t - last)/1.8;
+  const tok = $("#s7tok"), arc = $("#s7arc"), C = 2*Math.PI*RR;
+  if (u >= 0 && u <= 1){
+    const an = (-90 + 360*u)*Math.PI/180;
+    tok.setAttribute("cx", (CX + RR*Math.cos(an)).toFixed(1)); tok.setAttribute("cy", (CY + RR*Math.sin(an)).toFixed(1)); tok.setAttribute("opacity", 1);
+    arc.setAttribute("stroke-dasharray", `${(C*u).toFixed(1)} ${C}`);
+  } else { tok.setAttribute("opacity", 0); arc.setAttribute("stroke-dasharray", `0 ${C}`); }
+  for (let i = 0; i < 6; i++){
+    const on = u >= 0 && u <= 1.15 && u*6 >= i - 0.05;
+    $("#s7c" + i).setAttribute("fill", on ? "#1F6FB2" : "#fff");
+    $("#s7t" + i).setAttribute("fill", on ? "#fff" : "#1F6FB2");
+  }
+}
+
+/* ═════════════ PANEL LATERAL ═════════════ */
+const STAGES = [
+  { n: "Músculo", title: "Todo empieza en el músculo",
+    lead: "Cuando el chico quiere cerrar la mano, el cerebro envía impulsos por los nervios a los músculos flexores del antebrazo.",
+    pts: ["Cada impulso activa fibras musculares y genera un pequeño potencial eléctrico que recorre la fibra.", "Con más fuerza se activan más fibras, y más seguido: la actividad eléctrica aumenta."],
+    tryit: true,
+    detail: "<p>Una neurona motora y las fibras que controla forman una <b>unidad motora</b>. Cuando se activa, el potencial de acción viaja por las fibras desde la zona donde llega el nervio hacia los extremos del músculo.</p><p>La suma de la actividad de muchas unidades motoras llega, muy atenuada, hasta la superficie de la piel. Eso es lo que se puede medir.</p>",
+    live: () => [["Activación muscular", fmt(S.a*100) + " %"], ["Potenciales visibles", fmt(sparks.length)]] },
+  { n: "Sensor", title: "El sensor escucha al músculo desde la piel",
+    lead: "El MyoWare 2.0 se pega sobre la piel con tres electrodos adhesivos.",
+    pts: ["<b>MID</b> va en el centro del músculo y <b>END</b>, alineado con sus fibras. El sensor mide la diferencia de tensión entre los dos.", "<b>REF</b> va fuera del vientre muscular y sirve de referencia."],
+    note: "<b>El sensor solo mide.</b> No envía corriente ni estimula el músculo: ROBRAIN detecta la actividad, no la provoca.",
+    detail: "<p>En la piel, la señal es de apenas milivoltios. Al medir la <b>diferencia</b> entre MID y END, el amplificador cancela lo que llega igual a los dos electrodos, como la interferencia de la red eléctrica.</p><p>Por eso importa la ubicación: los electrodos van sobre el músculo y siguiendo la dirección de sus fibras.</p>",
+    live: () => [["Activación muscular", fmt(S.a*100) + " %"], ["Envolvente medida", S.envV.toFixed(2).replace(".", ",") + " V"]] },
+  { n: "Señal", title: "Dentro del sensor, la señal se vuelve una curva simple",
+    lead: "El MyoWare 2.0 amplifica, rectifica y suaviza la señal. ROBRAIN usa la última etapa: la envolvente (ENV).",
+    pts: ["La señal cruda oscila cientos de veces por segundo: es difícil de usar directamente.", "La envolvente sube y baja con la fuerza del músculo. Es una sola curva, suave y fácil de leer."],
+    tryit: true,
+    detail: "<p>Etapas del MyoWare 2.0: amplificador de instrumentación (×200, de 20 a 498 Hz), rectificación y detección de envolvente (≈ 3,6 Hz). La ganancia de la salida se ajusta con un potenciómetro del sensor.</p><p>Como la envolvente cambia despacio, el microcontrolador puede leerla sin muestrear la señal cruda a miles de muestras por segundo.</p><p style='color:#7A8B99'>La forma de la señal cruda en esta simulación es ilustrativa.</p>",
+    live: () => [["Envolvente (ENV)", S.envV.toFixed(2).replace(".", ",") + " V"]] },
+  { n: "ESP32-C3", title: "La placa de la manga decide si el brazo está contraído",
+    lead: "La salida ENV entra al pin GPIO3 de la ESP32-C3. Su conversor de 12 bits la transforma en un número de 0 a 4095.",
+    pts: ["Ese número pasa por cinco pasos que eliminan el ruido y lo suavizan.", "Después se compara con el umbral U del paciente: si lo supera, el brazo está contraído."],
+    note: "Probá mover el <b>umbral</b> (abajo a la derecha): con un umbral más bajo alcanza con menos fuerza.",
+    detail: "<p>El umbral se calcula en la calibración de cada chico:</p><p class='formula'>U = R + 0,35 · (M − R)</p><p>donde <b>R</b> es el valor en reposo y <b>M</b>, el máximo al apretar. En la app se puede ajustar entre 100 y 3000.</p><p>En el auto se agrega histéresis (12 % de U) para que no arranque y frene cuando la señal queda justo en el límite.</p>",
+    live: () => [["Lectura del ADC", fmt(S.adc)], ["Reposo medido", S.base === null ? "midiendo…" : fmt(S.base)], ["Valor procesado", fmt(S.y)], ["Umbral U", fmt(S.U)], ["Estado", S.active ? "Contraído" : "Relajado"]] },
+  { n: "Transmisión", title: "Los datos viajan sin cables hasta la app",
+    lead: "La manga envía su valor a la central por ESP-NOW unas 35 veces por segundo, y al instante cuando el brazo cambia de estado.",
+    pts: ["La central, conectada por USB a la computadora, junta los datos de los dos brazos.", "Los envía a la app por una única conexión Bluetooth, unas 22 veces por segundo.", "Demora estimada, de la manga a la pantalla: 50 a 100 ms."],
+    note: "Activá la <b>cámara lenta</b> (arriba a la derecha) para ver el valor que lleva cada paquete.",
+    detail: "<p>ESP-NOW es un protocolo de Espressif que comunica placas ESP32 entre sí sin router. La central confirma cada paquete que recibe.</p><p>Una sola conexión Bluetooth evita el problema que teníamos al principio, cuando cada manga se conectaba por separado y el celular las atendía por turnos.</p><p>En modo auto, la central también le envía las órdenes al vehículo por ESP-NOW.</p>",
+    live: () => [["Paquetes ESP-NOW", fmt(S.pkR)], ["Por cambio de estado", fmt(S.pkEdge)], ["Envíos Bluetooth", fmt(S.ble)]] },
+  { n: "Juego", title: "Cada contracción se convierte en una acción",
+    lead: "Cuando el valor cruza el umbral hacia arriba, la app lo toma como una repetición: en Estallido de Globos, explota un globo.",
+    pts: ["Mantener la fuerza no repite la acción: hay que relajar y volver a contraer, como en una serie de ejercicios.", "La respuesta llega en una fracción de segundo, así que el chico la siente inmediata."],
+    tryit: true,
+    detail: "<p>La app reacciona al <b>cruce</b> del umbral (flanco ascendente) y no al nivel. Así, una contracción larga cuenta como una sola repetición.</p><p>Esta es una versión simplificada del juego, con un solo brazo. En la app real cada brazo explota los globos de su lado.</p>",
+    live: () => [["Puntaje", fmt(G.score)], ["Repeticiones", fmt(S.reps)], ["Valor procesado", fmt(S.y)]] },
+  { n: "Rehabilitación", title: "Una respuesta inmediata a cada esfuerzo",
+    lead: "Cada contracción tiene una consecuencia visible al instante. Ese ciclo favorece la participación, la motivación y la práctica de los movimientos propuestos.",
+    pts: ["La calibración adapta el desafío a la fuerza de cada chico.", "Cada sesión queda registrada para que el profesional siga la evolución."],
+    note: "ROBRAIN no reemplaza la terapia: <b>la acompaña</b>, convirtiendo el ejercicio en juego.",
+    detail: "<p>El sistema no actúa sobre el músculo. Detecta la actividad que el chico genera, la procesa y la usa para dar una respuesta en el juego.</p><p>En la app, la pestaña Evolución muestra la fuerza y el tiempo de reacción de cada sesión, y los datos se pueden exportar a Excel.</p>",
+    live: () => [["Repeticiones", fmt(S.reps)], ["Pico de actividad", fmt(S.peak)], ["Tiempo contraído", S.tOn.toFixed(1).replace(".", ",") + " s"], ["Umbral usado", fmt(S.U)]] },
+];
+const nav = $("#steps");
+STAGES.forEach((st, i) => {
+  if (i) nav.appendChild(Object.assign(document.createElement("span"), { className: "sep" }));
+  const b = document.createElement("button"); b.className = "step"; b.innerHTML = `<span class="n">${i + 1}</span><span class="t">${st.n}</span>`;
+  b.onclick = () => go(i + 1); nav.appendChild(b);
+});
+let detailOpen = false;
+function renderPanel(){
+  const st = STAGES[S.stage - 1], pb = $("#pbody");
+  pb.style.opacity = 0;
+  setTimeout(() => {
+    pb.innerHTML = `<div class="kicker">Etapa ${S.stage} de 7 · ${st.n}</div><h1>${st.title}</h1><p class="lead">${st.lead}</p>
+      <ul class="pts">${st.pts.map(p => `<li>${p}</li>`).join("")}</ul>
+      ${st.note ? `<div class="note">${st.note}</div>` : ""}
+      ${st.tryit ? `<p class="try">Probá: mantené presionado <b>Contraer</b> o la <kbd>barra espaciadora</kbd>.</p>` : ""}
+      <button class="more" id="more">${detailOpen ? "Ocultar detalle ▴" : "¿Qué está pasando? ▾"}</button>
+      <div class="detail ${detailOpen ? "open" : ""}" id="det">${st.detail}</div>
+      <div class="live"><h3>EN VIVO</h3><div id="liveRows"></div></div>`;
+    $("#more").onclick = toggleDetail;
+    updLive(); pb.style.opacity = 1;
+  }, 180);
+}
+function toggleDetail(){ detailOpen = !detailOpen; const d = $("#det"), m = $("#more"); if (d){ d.classList.toggle("open", detailOpen); m.textContent = detailOpen ? "Ocultar detalle ▴" : "¿Qué está pasando? ▾"; } }
+function updLive(){ const el = $("#liveRows"); if (!el) return; el.innerHTML = STAGES[S.stage - 1].live().map(([a, b]) => `<div class="row"><span>${a}</span><span>${b}</span></div>`).join(""); }
+function go(n){
+  n = clamp(n, 1, 7); if (n === S.stage && $("#pbody").innerHTML) return;
+  S.stage = n;
+  document.querySelectorAll(".scene").forEach(sc => sc.classList.toggle("on", sc.dataset.st.split(" ").includes(String(n))));
+  document.querySelectorAll(".step").forEach((b, i) => { b.classList.toggle("on", i + 1 === n); b.classList.toggle("done", i + 1 < n); });
+  $("#lab1").style.opacity = n === 1 ? 1 : 0; $("#leg1").style.opacity = n === 1 ? 1 : 0;
+  $("#lab2").style.opacity = n === 2 ? 1 : 0; $("#board").style.opacity = n === 2 ? 1 : 0;
+  $("#board").style.transition = "opacity .6s";
+  $("#inset2").style.opacity = n === 2 ? 1 : 0; $("#badge2").style.opacity = n === 2 ? 1 : 0;
+  $("#prev").disabled = n === 1; $("#next").textContent = n === 7 ? "Volver al inicio ↺" : "Siguiente →";
+  renderPanel();
+}
+
+/* ═════════════ CONTROLES ═════════════ */
+const btnC = $("#btnC");
+const press = v => { S.hold = v; btnC.classList.toggle("press", v); };
+btnC.addEventListener("pointerdown", e => { e.preventDefault(); btnC.setPointerCapture(e.pointerId); press(true); });
+btnC.addEventListener("pointerup", () => press(false));
+btnC.addEventListener("pointercancel", () => press(false));
+window.addEventListener("blur", () => press(false));
+$("#force").oninput = e => { S.force = e.target.value/100; $("#forceV").textContent = e.target.value + " %"; };
+$("#auto").onchange = e => { S.auto = e.target.checked; };
+$("#thr").oninput = e => { S.U = +e.target.value; $("#thrV").textContent = fmt(S.U); };
+$("#prev").onclick = () => go(S.stage - 1);
+$("#next").onclick = () => go(S.stage === 7 ? 1 : S.stage + 1);
+function setSlow(v){ S.speed = v ? 0.1 : 1; $("#btnSlow").classList.toggle("on", v); $("#btnSlow").textContent = v ? "Cámara lenta ×0,1" : "Cámara lenta"; }
+$("#btnSlow").onclick = () => setSlow(S.speed === 1);
+function full(){ if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+$("#btnFull").onclick = full;
+$("#go").onclick = () => { $("#intro").classList.add("hide"); S.started = true; };
+window.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.code !== "Space") return;
+  if (e.code === "Space"){ e.preventDefault(); if (!$("#intro").classList.contains("hide")){ $("#go").click(); return; } if (!e.repeat) press(true); return; }
+  if (e.repeat) return;
+  if (e.key === "ArrowRight") go(S.stage + 1);
+  else if (e.key === "ArrowLeft") go(S.stage - 1);
+  else if (/^[1-7]$/.test(e.key)) go(+e.key);
+  else if (e.key === "f" || e.key === "F") full();
+  else if (e.key === "l" || e.key === "L") setSlow(S.speed === 1);
+  else if (e.key === "a" || e.key === "A"){ const c = $("#auto"); c.checked = !c.checked; S.auto = c.checked; }
+  else if (e.key === "Enter" && !$("#intro").classList.contains("hide")) $("#go").click();
+});
+window.addEventListener("keyup", e => { if (e.code === "Space") press(false); });
+
+/* ═════════════ BUCLE PRINCIPAL ═════════════ */
+let last = performance.now(), simAcc = 0, liveAcc = 0;
+function frame(now){
+  const dtR = Math.min(0.05, (now - last)/1000); last = now;
+  const dt = dtR*S.speed;
+  simAcc += dt; let n = 0;
+  while (simAcc >= DT && n < 200){ step1ms(); simAcc -= DT; n++; }
+  // limpiar paquetes viejos
+  while (packets.length && S.t - packets[0].t0 > TRAVEL + 0.1) packets.shift();
+  if (packets.length > 400) packets.splice(0, packets.length - 400);
+  if (loopToken.length > 20) loopToken.splice(0, loopToken.length - 20);
+  updArmFx(dt);
+  if (S.stage <= 2) drawArm(dtR);
+  if (S.stage === 2) drawTrace($("#cvInset"), rawB, { n: 1500, lo: -3.4*RAWSD, hi: 3.4*RAWSD, mode: "minmax", color: "#1F6FB2", zero: true });
+  if (S.stage === 3){
+    drawTrace($("#cvRaw"), rawB, { n: 3000, lo: -3.4*RAWSD, hi: 3.4*RAWSD, mode: "minmax", color: "#7FA7C9", zero: true });
+    drawTrace($("#cvRect"), rectB, { n: 3000, lo: 0, hi: 3.4*RAWSD, mode: "minmax", color: "#3FA7E0" });
+    drawTrace($("#cvEnv"), envB, { n: 3000, lo: 0, hi: 1.5, mode: "line", color: "#1F6FB2", fill: "rgba(31,111,178,.10)", lw: 3, grid: [0.5, 1.0], labels: [[0.5, "0,5 V"], [1.0, "1,0 V"]] });
+  }
+  if (S.stage === 4) drawS4();
+  if (S.stage === 5) drawS5();
+  if (S.stage === 6) drawGame(dt); else if (gameEvents.length) gameEvents.length = 0;
+  if (S.stage === 7) drawS7();
+  drawStrip();
+  $("#chip").textContent = S.active ? "Contraído" : "Relajado"; $("#chip").classList.toggle("on", S.active);
+  $("#cfill").style.width = (S.a*100).toFixed(1) + "%";
+  liveAcc += dtR; if (liveAcc > 0.12){ liveAcc = 0; updLive(); }
+  requestAnimationFrame(frame);
+}
+go(1);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

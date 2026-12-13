@@ -186,8 +186,10 @@ El sistema se compone de una unidad wearable equipada con un sensor MyoWare que 
 ---
 
 ## Esquemáticos / Planos
-- ![Plano electrónico auto](Planos/Electronicos/Auto/Proyectofinalconexionauto.jpg)
-- ![Plano electrónico manga](Planos/Electronicos/Manga/proyectofinalconexionesmanga.jpg)
+- Esquematico auto
+  ![Plano electrónico auto](Planos/Electronicos/Auto/Proyectofinalconexionauto.jpg)
+- Esquematico manga
+  ![Plano electrónico manga](Planos/Electronicos/Manga/proyectofinalconexionesmanga.jpg)
 
 ---
 

@@ -14,8 +14,8 @@
 - [X] Naming correcto del repo: `ANIO_CUATRIMESTRE_TIPO_PROYECTO_APELLIDOS`
 - [X] Título, autores, materia, **tipo (PPS/PF)**, año y cuatrimestre completos
 - [X] Brief completo (one-liner + pitch + problema + solución + alcance + estado)
-- [ ] Instrucciones de uso reproducibles (otro puede correrlo)
-- [ ] Lista de componentes con cantidades y modelos
+- [X] Instrucciones de uso reproducibles (otro puede correrlo)
+- [] Lista de componentes con cantidades y modelos
 - [ ] Esquemáticos/planos adjuntos en `PLANOS/`
 - [ ] Fotos / video demostración en `MULTIMEDIA/`
 - [ ] Informe PDF en `INFORMES/` (si aplica)
@@ -147,20 +147,27 @@ El sistema se compone de una unidad wearable equipada con un sensor MyoWare que 
 ## Instrucciones de uso
 
 ### Requisitos previos
-- [Software / IDE]
-- [Drivers / librerías]
-- [Hardware mínimo]
+- **Software / Navegador:** Google Chrome (en PC o Android) o Bluefy (en iOS) con soporte para Web Bluetooth API para ejecutar la aplicación web (alojada en Netlify bajo HTTPS, sin instalación). Para compilar o modificar el firmware: PlatformIO (VS Code) o Arduino IDE.
+- **Drivers / Librerías:** Bluetooth activado en el dispositivo del terapeuta. Para flashear placas: drivers USB-Serie correspondientes y soporte de placas ESP32 de Espressif (incluye librerías nativas de ESP-NOW y BLE).
+- **Hardware mínimo:** 2 mangas wearables (ESP32-C3 SuperMini + MyoWare 2.0 + batería LiPo 3,7 V 500 mAh + electrodos descartables Ag/AgCl), 1 Nodo Central (ESP32-C3 SuperMini conectado por USB) y una PC o celular con Bluetooth. *Opcional:* Vehículo robótico RC (ESP32 NodeMCU-32S + L298N + HC-SR04 + batería LiPo 2S 7,4 V).
 
 ### Instalación / Puesta en marcha
-1) [Clonar / descargar]
-2) [Instalar dependencias]
-3) [Cargar firmware / ejecutar]
-4) [Validar funcionamiento]
+1) **Clonar / descargar:** Clonar este repositorio (`git clone <https://github.com/MatiasChimente/2026_2C_PF_SISTEMA_DE_CONTROL_EMG_DE_REHABILITACION_MOTRIZ_LOMAZZI_CHIMENTE.git>`) para acceder al código fuente del firmware y de la aplicación web, o ingresar directamente al enlace de la app desplegada en Netlify.
+2) **Instalar dependencias:** Si se va a cargar el firmware desde cero, configurar el entorno para placas `ESP32-C3` y `ESP32 DevKit/NodeMCU-32S`. La aplicación web no requiere instalación de dependencias locales.
+3) **Cargar firmware / ejecutar:** Cargar el firmware correspondiente en cada nodo (Manga Izquierda, Manga Derecha, Nodo Central y Vehículo RC). Luego, enchufar el Nodo Central por USB, abrir la app en Chrome/Bluefy con el Bluetooth activo, pulsar **Conectar** y vincular `Robrain-Hub`. Encender ambas mangas (con los brazos del paciente relajados) y, si se va a utilizar, encender el vehículo.
+4) **Validar funcionamiento:** Verificar los LEDs azules de estado (luz fija en cada manga indica enlace activo; luz fija en el Nodo Central indica recepción de ambos brazos) y confirmar en pantalla que los nodos aparecen conectados. Para pruebas sin hardware físico, utilizar el botón **Probar en modo simulador**.
 
 ### Uso
-- **Modo normal:** [cómo se usa]
-- **Calibración (si aplica):** [pasos]
-- **Notas:** [cuidados, recomendaciones]
+- **Modo normal:** Seleccionar o crear un perfil de paciente en la app y elegir la modalidad:
+  - *Mini Juegos de Rehabilitación:* 4 juegos interactivos (*Estallido de Globos*, *Pegale al Topo*, *Súper Auto Adaptado* y *Galaxia Invasora*) con 3 niveles de velocidad (Tortuga, Gato y Guepardo).
+  - *Modo Auto RC:* Apretar ambos brazos para avanzar, solo izquierdo o derecho para girar, y relajar para frenar. Cuenta con frenado y retroceso automático ante obstáculos a menos de 20 cm.
+  - Al finalizar, consultar métricas y gráficos en la pestaña **Evolución** y exportar el historial a CSV o XLSX.
+- **Calibración (si aplica):** Se ejecuta la primera vez que ingresa un paciente (o desde *Ajustes → Recalibrar*) en dos fases: **4 segundos en reposo** (brazos relajados) y **4 segundos de fuerza máxima**. La app calcula automáticamente el umbral de activación al 35% del rango dinámico, pudiendo ajustarse manualmente o mediante 3 presets (*Alta capacidad* 50%, *Capacidad media* 30%, *Movilidad reducida* 15%).
+- **Notas:**
+  - **Carga segura:** Cargar las mangas en el dock con su interruptor **encendido** (~1 hora de carga para ~4 horas de autonomía). Nunca conectar el puerto USB nativo del ESP32-C3 con el interruptor encendido.
+  - **Colocación:** Limpiar la piel antes de aplicar electrodos descartables nuevos; no colocarlos sobre piel lastimada o irritada.
+  - **Datos locales:** Los perfiles e historiales se guardan en el navegador del dispositivo utilizado; exportar periódicamente a CSV/XLSX como respaldo.
+  - **Seguridad:** Operar siempre bajo supervisión de un adulto, sin mojar los componentes y utilizando el vehículo en superficies lisas lejos de escaleras.
 
 ---
 
@@ -176,12 +183,19 @@ El sistema se compone de una unidad wearable equipada con un sensor MyoWare que 
 ## Listado de componentes
 
 | Componente | Cantidad | Modelo / Especificación | Función |
-|---|---:|---|---|
-| Sensor EMG | [2] | [Modelo] | [Función] |
-| Microcontrolador | [2] | ESP 32 C3 Super Mini | [Función] |
-| Microcontrolador | [1] | ESP 32 | [Función] |
-| Bateria | [2] | LiPo 3.7 V 600 mAh | [Función] |
-| Soporte wearable | [2] | Manga auxética 3D | [Función] |
+|---|:---:|---|---|
+| Sensor EMG | 2 | MyoWare 2.0 (SparkFun DEV-18977) | Captura la señal electromiográfica de superficie (salida envolvente ENV) en ambos brazos. |
+| Electrodos descartables | 1 pack (x100 u.) | Ag/AgCl (6 por sesión) | Interfaz adhesiva no invasiva entre la piel del paciente y los sensores MyoWare. |
+| Microcontrolador (Mangas y Hub) | 3 | ESP32-C3 SuperMini (2 mangas + 1 central) | Adquisición, filtrado EMG y envío por ESP-NOW en mangas; concentrador central y enlace BLE con la web app. |
+| Batería (Mangas) | 2 | LiPo 3,7 V 500 mAh (Honcell HCP602535FC) | Alimentación portátil de las mangas wearables (~4 h de autonomía). |
+| Módulo cargador (Mangas) | 2 | TP4056 | Carga y protección de las baterías LiPo de 3,7 V de cada manga. |
+| Soporte wearable | 2 juegos | Banda auxética (TPU) + carcasa, tapa y cierre (PLA) impresos en 3D | Sujeción ergonómica al antebrazo infantil y alojamiento de la electrónica. |
+| Microcontrolador (Vehículo) | 1 | ESP32 NodeMCU-32S (38 pines) | Recepción de comandos ESP-NOW, control PWM de motores y lógica de seguridad activa. |
+| Driver de motores | 1 | Puente H L298N doble canal | Etapa de potencia para controlar dirección y velocidad de los motores y regular 5 V para la lógica. |
+| Motores y ruedas | 2 | Motorreductores DC "TT" 6 V + ruedas | Tracción diferencial del vehículo robótico. |
+| Sensor de proximidad | 1 | Ultrasónico HC-SR04 | Detección frontal de obstáculos (< 20 cm) para frenado y retroceso automático. |
+| Batería (Vehículo) | 1 | LiPo 2S 7,4 V 1500 mAh + cargador B3AC | Alimentación del puente H, motores y electrónica del auto RC. |
+| Estructura del vehículo | 1 juego | Chasis, carrocería y rueda loca (PLA 3D) + rodamiento Z 809 | Estructura mecánica del vehículo, alojamiento de módulos y giro suave en el apoyo delantero. |
 
 ---
 

@@ -1,7 +1,7 @@
 ![Logo Institucional](https://github.com/JonatanBogadoUNLZ/PPS-Jonatan-Bogado/blob/9952aac097aca83a1aadfc26679fc7ec57369d82/LOGO%20AZUL%20HORIZONTAL%20-%20fondo%20transparente.png)
 
 # UNLZ — Facultad de Ingeniería 
-## Ingeniería Mecatrónica — 
+## Ingeniería Mecatrónica
 
 # Sistema de control wearable mediante señales EMG para rehabilitación motriz
 
@@ -9,15 +9,18 @@
 **Año:** 2026 — **Cuatrimestre:** 2C  
 
 **Carrera:** Ingeniería Mecatrónica  
-**Materia / Curso:** Proyecto en ingeniería mecatrónica  
+
+**Materia / Curso:** Proyecto en ingeniería mecatrónica 
+
 **Docente / Cátedra:** Ezequiel, Blanca · Cristian, Lukaszewicz · Juan Ignacio, Szombach 
+
 **Autor/es:** LOMAZZI, Bianca — 44650286 · CHIMENTE, Matias — 44709249
 
 ---
 
 ## Introducción / Objetivo
 
-**Contexto (2–4 líneas):**  
+**Contexto:**  
 El proyecto se enfoca en personas que presentan limitaciones en la movilidad de las extremidades superiores. Busca introducir una solución tecnológica y accesible en los entornos de rehabilitación física para asistir tanto a pacientes como a profesionales de la salud.
 
 **Problema a resolver:**  
@@ -55,7 +58,7 @@ Es un sistema que permite controlar un auto a distancia y juegos en una computad
 **Presentación breve**  
 Este proyecto **Sistema de control mediante sensores musculares que se colocan en los brazos** (tipo **PF**, **2026 2C**) resuelve **la falta de motivación y seguimiento en las terapias motrices** mediante **una manga con sensores musculares conectada a un auto y un entorno virtual.**.  
 Está orientado a **personas y niños con limitaciones de movilidad en los brazos** y permite **realizar un seguimiento objetivo de la evolución terapéutica.**  
-Se implementa con **microcontroladores, sensores musculares e impresión 3D** y se valida mediante **actividades interactivas y el control del vehiculo.**.
+Se implementa con **microcontroladores, sensores musculares e impresión 3D** y se valida mediante **actividades interactivas y el control del vehiculo.**
 
 ### Problema
 - **Contexto:** Entornos clínicos u hogareños de rehabilitación física, especialmente aquellos que tratan a niños y niñas.
@@ -64,9 +67,9 @@ Se implementa con **microcontroladores, sensores musculares e impresión 3D** y 
 
 ### Solución propuesta
 - **Qué hace:**
-- Detecta la actividad muscular de los brazos mediante sensores EMG integrados en mangas adaptables.
-- Transforma las contracciones musculares en acciones dentro de juegos interactivos o en el movimiento de un vehículo robótico.
-- Permite realizar ejercicios de rehabilitación de una manera más dinámica, interactiva y entretenida.
+  - Detecta la actividad muscular de los brazos mediante sensores EMG integrados en mangas adaptables.
+  - Transforma las contracciones musculares en acciones dentro de juegos interactivos o en el movimiento de un vehículo robótico.
+  - Permite realizar ejercicios de rehabilitación de una manera más dinámica, interactiva y entretenida.
 - **Cómo lo hace:** Sensor EMG → ESP32 → Transmisión inalámbrica → Hub central → Auto / Pagina Web.
 - **Valor diferencial:** Su portabilidad extrema por el diseño desmontable, el bajo consumo energético y la adaptabilidad de la manga impresa en 3D.
 
@@ -90,7 +93,7 @@ Se implementa con **microcontroladores, sensores musculares e impresión 3D** y 
 https://github.com/user-attachments/assets/90dc75c1-7f5f-42b8-928d-33bbc14400c0
 
 
-- **Instrucciones express (2 minutos):**
+- **Instrucciones express:**
   1) Verificar la carga: Asegurar que las mangas y el auto tengan bateria.
   2) Colocar las mangas: Limpiar la piel de los brazos del paciente, colocar electrodos descartables nuevos en los sensores y ajustar cada manga de forma firme sobre el musculo a trabajar.
   3) Conectar la central y la app: Enchufar la central por USB a la computadora, abrir la app web en un navegador web con el bluetooth activado y vincular Robrain-Hub.
@@ -146,7 +149,7 @@ El sistema se compone de una unidad wearable equipada con un sensor MyoWare que 
   - *Mini Juegos de Rehabilitación:* 4 juegos interactivos (*Estallido de Globos*, *Pegale al Topo*, *Súper Auto Adaptado* y *Galaxia Invasora*) con 3 niveles de velocidad (Tortuga, Gato y Guepardo).
   - *Modo Auto RC:* Apretar ambos brazos para avanzar, solo izquierdo o derecho para girar, y relajar para frenar. Cuenta con frenado y retroceso automático ante obstáculos a menos de 20 cm.
   - Al finalizar, consultar métricas y gráficos en la pestaña **Evolución** y exportar el historial a CSV o XLSX.
-- **Calibración (si aplica):** Se ejecuta la primera vez que ingresa un paciente (o desde *Ajustes → Recalibrar*) en dos fases: **4 segundos en reposo** (brazos relajados) y **4 segundos de fuerza máxima**. La app calcula automáticamente el umbral de activación al 35% del rango dinámico, pudiendo ajustarse manualmente o mediante 3 presets (*Alta capacidad* 50%, *Capacidad media* 30%, *Movilidad reducida* 15%).
+- **Calibración:** Se ejecuta la primera vez que ingresa un paciente (o desde *Ajustes → Recalibrar*) en dos fases: **4 segundos en reposo** (brazos relajados) y **4 segundos de fuerza máxima**. La app calcula automáticamente el umbral de activación al 35% del rango dinámico, pudiendo ajustarse manualmente o mediante 3 presets (*Alta capacidad* 50%, *Capacidad media* 30%, *Movilidad reducida* 15%).
 - **Notas:**
   - **Carga segura:** Cargar las mangas en el dock con su interruptor **encendido** (~1 hora de carga para ~4 horas de autonomía). Nunca conectar el puerto USB nativo del ESP32-C3 con el interruptor encendido.
   - **Colocación:** Limpiar la piel antes de aplicar electrodos descartables nuevos; no colocarlos sobre piel lastimada o irritada.
@@ -188,6 +191,24 @@ El sistema se compone de una unidad wearable equipada con un sensor MyoWare que 
   ![Plano electrónico auto](Planos/Electronicos/Auto/Proyectofinalconexionauto.jpg)
 - Esquematico manga
   ![Plano electrónico manga](Planos/Electronicos/Manga/proyectofinalconexionesmanga.jpg)
+- Plano Cuerpo manga
+  ![Plano Cuerpo manga](<Planos/Mecanicos/Manga/cuerpo manga.jpg>)
+- Plano lengueta manga
+  ![Plano lengueta manga](<Planos/Mecanicos/Manga/lengueta_manga.jpg>)
+- Plano banda manga
+  ![Plano banda manga](<Planos/Mecanicos/Manga/manga_banda.jpg>)
+- Plano hebilla manga
+  ![Plano hebilla manga](<Planos/Mecanicos/Manga/manga_hebilla.jpg>)
+- Plano tapa manga
+  ![Plano tapa manga](<Planos/Mecanicos/Manga/tapa_manga.jpg>)
+- Plano Base auto
+  ![Plano Base auto](<Planos/Mecanicos/Auto/Plano_Base_Auto.jpg>)
+- Plano rueda loca explosionado
+  ![Plano rueda loca explosionado](<Planos/Mecanicos/Auto/Plano_Rueda_Loca_Explosionado.jpg>)
+- Plano guardabarros
+  ![Plano guardabarros](<Planos/Mecanicos/Auto/guardabarros.jpg>)
+- Plano tapa carroceria
+  ![Plano tapa carroceria](<Planos/Mecanicos/Auto/tapa carroceria Dibujo.jpg>)
 
 ---
 
@@ -195,7 +216,7 @@ El sistema se compone de una unidad wearable equipada con un sensor MyoWare que 
 - Auto y manga  ![Auto y manga](<Multimedia (Imágenes y videos)/Auto_y_manga.jpeg>)
 - Auto  ![Auto](<Multimedia (Imágenes y videos)/Auto/Auto_en_perspectiva.jpeg>)
 - Manga ![Manga](<Multimedia (Imágenes y videos)/Manga/Manga_completa.jpeg>)
-- Video demo
+- Video demostración completa
 https://drive.google.com/file/d/15Pn4Fw5PlFynmQ8q3XD0VcPoL1lt3JsL/view?usp=sharing
 
 

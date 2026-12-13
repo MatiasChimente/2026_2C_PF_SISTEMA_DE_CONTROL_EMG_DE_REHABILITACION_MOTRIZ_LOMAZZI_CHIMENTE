@@ -3,25 +3,6 @@
 # UNLZ — Facultad de Ingeniería 
 ## Ingeniería Mecatrónica — 
 
-
-
-
-
-
-
-
-## ✅ Checklist de entrega
-- [X] Naming correcto del repo: `ANIO_CUATRIMESTRE_TIPO_PROYECTO_APELLIDOS`
-- [X] Título, autores, materia, **tipo (PPS/PF)**, año y cuatrimestre completos
-- [X] Brief completo (one-liner + pitch + problema + solución + alcance + estado)
-- [X] Instrucciones de uso reproducibles (otro puede correrlo)
-- [] Lista de componentes con cantidades y modelos
-- [ ] Esquemáticos/planos adjuntos en `PLANOS/`
-- [ ] Fotos / video demostración en `MULTIMEDIA/`
-- [ ] Informe PDF en `INFORMES/` (si aplica)
-
----
-
 # Sistema de control wearable mediante señales EMG para rehabilitación motriz
 
 **Tipo:** PF  
@@ -61,7 +42,6 @@ Desarrollar un sistema integrado que combine hardware wearable, procesamiento de
 - [Listado de componentes](#listado-de-componentes)
 - [Esquemáticos / Planos](#esquemáticos--planos)
 - [Fotos / Videos](#fotos--videos)
-- [Estructura del repositorio](#estructura-del-repositorio)
 - [Autor](#autor)
 - [Licencia](#licencia)
 
@@ -105,7 +85,11 @@ Se implementa con **microcontroladores, sensores musculares e impresión 3D** y 
 - **Próximos pasos:** Obtener certificación medica.
 
 ### Demo rápida
-- **Video / GIF:** [link o ruta en MULTIMEDIA]
+- **Video** 
+
+https://github.com/user-attachments/assets/90dc75c1-7f5f-42b8-928d-33bbc14400c0
+
+
 - **Instrucciones express (2 minutos):**
   1) Verificar la carga: Asegurar que las mangas y el auto tengan bateria.
   2) Colocar las mangas: Limpiar la piel de los brazos del paciente, colocar electrodos descartables nuevos en los sensores y ajustar cada manga de forma firme sobre el musculo a trabajar.
@@ -208,9 +192,12 @@ El sistema se compone de una unidad wearable equipada con un sensor MyoWare que 
 ---
 
 ## Fotos / Videos
-- Foto 1 → `MULTIMEDIA/[archivo]`
-- Foto 2 → `MULTIMEDIA/[archivo]`
-- Video demo → `MULTIMEDIA/[archivo]` o [link]
+- Auto y manga  ![Auto y manga](<Multimedia (Imágenes y videos)/Auto_y_manga.jpeg>)
+- Auto  ![Auto](<Multimedia (Imágenes y videos)/Auto/Auto_en_perspectiva.jpeg>)
+- Manga ![Manga](<Multimedia (Imágenes y videos)/Manga/Manga_completa.jpeg>)
+- Video demo
+https://drive.google.com/file/d/15Pn4Fw5PlFynmQ8q3XD0VcPoL1lt3JsL/view?usp=sharing
+
 
 ---
 
@@ -224,7 +211,7 @@ Contacto: [matias.chimente@gmail.com / [LinkedIn](https://www.linkedin.com/in/ma
 ---
 
 ## Licencia
-[Definir según la cátedra: MIT / uso académico / etc.]
+Uso academico
 
 ---
 
